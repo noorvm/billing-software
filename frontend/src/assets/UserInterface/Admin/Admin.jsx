@@ -198,7 +198,7 @@ function Admin({ isMobile = false }) {
           <div className="warning-box">
             <h4 className="warning-title">⚠️ Low Stock Warnings (&lt; 10 units)</h4>
             {summary.low_stock_alerts.length === 0 ? (
-              <p style={{ color: "#27ae60", margin: 0 }}>All inventory items have healthy stock.</p>
+              <p style={{ color: "var(--brand-primary)", margin: 0 }}>All inventory items have healthy stock.</p>
             ) : (
               <ul className="warning-list">
                 {summary.low_stock_alerts.map((item, idx) => (
@@ -272,7 +272,7 @@ function Admin({ isMobile = false }) {
                     <td>{p.name}</td>
                     <td>{p.category}</td>
                     <td>₹{p.price}</td>
-                    <td style={{ fontWeight: "bold", color: p.stock < 10 ? "#c0392b" : "#27ae60" }}>
+                    <td style={{ fontWeight: "bold", color: p.stock < 10 ? "var(--red-text)" : "var(--brand-primary)" }}>
                       {p.stock}
                     </td>
                     <td>
@@ -467,7 +467,7 @@ function Admin({ isMobile = false }) {
               <tbody>
                 {returnsList.length === 0 ? (
                   <tr>
-                    <td colSpan="5" style={{ padding: "12px", textAlign: "center", color: "#999" }}>
+                    <td colSpan="5" style={{ padding: "12px", textAlign: "center", color: "var(--text-muted)" }}>
                       No returns processed yet.
                     </td>
                   </tr>
@@ -492,7 +492,7 @@ function Admin({ isMobile = false }) {
         <div className="admin-table-card">
           <h4 style={{ margin: "0 0 15px 0" }}>All Transaction Records</h4>
           {bills.length === 0 ? (
-            <p style={{ color: "#999" }}>No bills generated yet.</p>
+            <p style={{ color: "var(--text-muted)" }}>No bills generated yet.</p>
           ) : (
             <table className="admin-table">
               <thead>
@@ -515,7 +515,7 @@ function Admin({ isMobile = false }) {
                     <td>{b.staff_name}</td>
                     <td>{b.payment_method}</td>
                     <td>{b.items.map((i) => `${i.name} (x${i.quantity})`).join(", ")}</td>
-                    <td style={{ fontWeight: "bold", color: "#27ae60" }}>
+                    <td style={{ fontWeight: "bold", color: "var(--brand-primary)" }}>
                       ₹{b.total_amount.toFixed(2)}
                     </td>
                   </tr>

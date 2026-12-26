@@ -70,7 +70,7 @@ export default function DashboardOverview() {
   }, [filteredBranches, factor])
 
   const donutSegments = useMemo(() => {
-    const colors = ['#0e2a4d', '#2d74c4', '#4a9fe3', '#93c5fd', '#60a5fa']
+    const colors = ['#0f5c4d', '#c27d1a', '#2a8572', '#6ba597', '#d9a04b']
     const total = filteredBranches.reduce((sum, b) => sum + b.stockValue, 0) || 1
     const radius = 52
     const circumference = 2 * Math.PI * radius
@@ -100,7 +100,7 @@ export default function DashboardOverview() {
     <section>
       <div className="page-header">
         <div>
-          <h1 className="page-title page-title-upper">ADMIN OVERVIEW</h1>
+          <h1 className="page-title">Admin overview</h1>
         </div>
 
         <div className="header-actions">
@@ -131,7 +131,7 @@ export default function DashboardOverview() {
       {/* KPI Row */}
       <div className="kpi-grid-4">
         <div className="card">
-          <div className="kpi-card-label">BRANCH-WISE SALES</div>
+          <div className="kpi-card-label">Branch-wise sales</div>
           <div className="kpi-card-value tabular-nums">{formatINR(kpis.sales)}</div>
           <div className="kpi-card-meta">
             <span className="kpi-delta-positive">+12.8% vs last month</span>
@@ -140,7 +140,7 @@ export default function DashboardOverview() {
         </div>
 
         <div className="card">
-          <div className="kpi-card-label">BRANCH-WISE STOCK</div>
+          <div className="kpi-card-label">Branch-wise stock</div>
           <div className="kpi-card-value tabular-nums">{formatINR(kpis.stock)}</div>
           <div className="kpi-card-meta">
             <span>{kpis.lowStock} Low Stock Items</span>
@@ -148,7 +148,7 @@ export default function DashboardOverview() {
         </div>
 
         <div className="card">
-          <div className="kpi-card-label">BRANCH-WISE AMOUNT</div>
+          <div className="kpi-card-label">Amount collected</div>
           <div className="kpi-card-value tabular-nums">{formatINR(kpis.collected)}</div>
           <div className="kpi-card-meta">
             <span>Cash + UPI Collected</span>
@@ -156,7 +156,7 @@ export default function DashboardOverview() {
         </div>
 
         <div className="card">
-          <div className="kpi-card-label">BRANCH-WISE SALARY</div>
+          <div className="kpi-card-label">Salary payroll</div>
           <div className="kpi-card-value tabular-nums">{formatINR(kpis.salary)}</div>
           <div className="kpi-card-meta">
             <span>{kpis.staffPayroll} Staff Payroll</span>
@@ -167,7 +167,19 @@ export default function DashboardOverview() {
       {/* Charts Row */}
       <div className="grid-2" style={{ marginBottom: 16 }}>
         <div className="card">
-          <h2 className="card-title card-title-upper">BRANCH-WISE SALES &amp; AMOUNT</h2>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
+            <h2 className="card-title" style={{ margin: 0 }}>Branch sales &amp; collected</h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14, fontSize: 12, color: 'var(--text-secondary)' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <span style={{ width: 9, height: 9, borderRadius: 2, background: 'var(--chart-1)', display: 'inline-block' }} />
+                Sales
+              </span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <span style={{ width: 9, height: 9, borderRadius: 2, background: 'var(--chart-2)', display: 'inline-block' }} />
+                Collected
+              </span>
+            </div>
+          </div>
           <div
             style={{
               display: 'flex',
@@ -175,7 +187,7 @@ export default function DashboardOverview() {
               justifyContent: 'space-around',
               height: 155,
               padding: '12px 10px 0',
-              borderBottom: '1px solid #e2e8f0',
+              borderBottom: '1px solid var(--border-subtle)',
               gap: 14,
             }}
           >
@@ -203,8 +215,8 @@ export default function DashboardOverview() {
                       style={{
                         width: 18,
                         height: salesHeight,
-                        backgroundColor: '#0e2a4d',
-                        borderRadius: '3px 3px 0 0',
+                        backgroundColor: 'var(--chart-1)',
+                        borderRadius: '2px 2px 0 0',
                         transition: 'height 0.25s ease',
                       }}
                     />
@@ -213,8 +225,8 @@ export default function DashboardOverview() {
                       style={{
                         width: 18,
                         height: amtHeight,
-                        backgroundColor: '#4a9fe3',
-                        borderRadius: '3px 3px 0 0',
+                        backgroundColor: 'var(--chart-2)',
+                        borderRadius: '2px 2px 0 0',
                         transition: 'height 0.25s ease',
                       }}
                     />
@@ -229,7 +241,7 @@ export default function DashboardOverview() {
               justifyContent: 'space-around',
               paddingTop: 8,
               fontSize: 12,
-              color: '#475569',
+              color: 'var(--text-secondary)',
               fontWeight: 500,
             }}
           >
@@ -242,7 +254,7 @@ export default function DashboardOverview() {
         </div>
 
         <div className="card">
-          <h2 className="card-title card-title-upper">STOCK &amp; SALARY SPLIT</h2>
+          <h2 className="card-title">Stock split by branch</h2>
           <div
             style={{
               display: 'flex',
@@ -286,7 +298,7 @@ export default function DashboardOverview() {
                       display: 'inline-block',
                     }}
                   />
-                  <span style={{ color: '#334155', fontWeight: 500 }}>
+                  <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>
                     {seg.label} ({seg.pct}%)
                   </span>
                 </div>
@@ -298,7 +310,7 @@ export default function DashboardOverview() {
 
       {/* Overview Table */}
       <div className="card">
-        <h2 className="card-title card-title-upper">BRANCH-WISE OVERVIEW</h2>
+        <h2 className="card-title">Branch overview</h2>
         <div className="data-table-wrap">
           <table className="data-table">
             <thead>

@@ -229,7 +229,7 @@ export default function LoginLogs() {
                       </div>
                       <div>
                         <div style={{ fontWeight: 700, fontSize: 13.5 }}>{log.userName}</div>
-                        <div style={{ fontSize: 12, color: '#64748b' }}>{log.email}</div>
+                        <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{log.email}</div>
                       </div>
                     </div>
                   </td>
@@ -239,14 +239,14 @@ export default function LoginLogs() {
                   <td>{log.branch}</td>
                   <td className="tabular-nums" style={{ whiteSpace: 'nowrap' }}>
                     <div style={{ fontWeight: 600 }}>{log.loginDate}</div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>{log.loginTime}</div>
+                    <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{log.loginTime}</div>
                   </td>
                   <td className="tabular-nums" style={{ whiteSpace: 'nowrap' }}>
                     {log.logoutTime}
                   </td>
                   <td>
                     <div style={{ fontSize: 13 }}>{log.device}</div>
-                    <div className="tabular-nums" style={{ fontSize: 12, color: '#64748b' }}>
+                    <div className="tabular-nums" style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                       {log.ipAddress}
                     </div>
                   </td>
@@ -270,7 +270,7 @@ export default function LoginLogs() {
                         Sign Out
                       </button>
                     ) : (
-                      <span style={{ fontSize: 12, color: '#94a3b8' }}>Closed</span>
+                      <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>Closed</span>
                     )}
                   </td>
                 </tr>
@@ -278,7 +278,7 @@ export default function LoginLogs() {
 
               {filteredLogs.length === 0 && (
                 <tr>
-                  <td colSpan={8} style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
+                  <td colSpan={8} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                     No login logs match the selected filters.
                   </td>
                 </tr>

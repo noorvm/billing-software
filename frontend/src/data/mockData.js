@@ -82,7 +82,7 @@ export const initialUsers = [
     phone: '+91 98951 10001',
     role: 'Staff',
     branch: 'Kochi Branch',
-    avatarColor: '#2563eb',
+    avatarColor: '#0f5c4d',
     photoUrl: '',
   },
   {
@@ -93,7 +93,7 @@ export const initialUsers = [
     phone: '+91 98951 10002',
     role: 'Accountant',
     branch: 'Kochi Branch',
-    avatarColor: '#0d9488',
+    avatarColor: '#155360',
     photoUrl: '',
   },
   {
@@ -104,7 +104,7 @@ export const initialUsers = [
     phone: '+91 98951 10003',
     role: 'Staff',
     branch: 'Kochi Branch',
-    avatarColor: '#7c3aed',
+    avatarColor: '#5c4d7d',
     photoUrl: '',
   },
   {
@@ -115,7 +115,7 @@ export const initialUsers = [
     phone: '+91 98951 10004',
     role: 'Staff',
     branch: 'Kannur Branch',
-    avatarColor: '#d97706',
+    avatarColor: '#b26e17',
     photoUrl: '',
   },
   {
@@ -126,7 +126,7 @@ export const initialUsers = [
     phone: '+91 98951 10005',
     role: 'Accountant',
     branch: 'Kochi Branch',
-    avatarColor: '#db2777',
+    avatarColor: '#8f3448',
     photoUrl: '',
   },
   {
@@ -137,7 +137,7 @@ export const initialUsers = [
     phone: '+91 98951 10006',
     role: 'Staff',
     branch: 'Kochi Branch',
-    avatarColor: '#1d4ed8',
+    avatarColor: '#2d6a5f',
     photoUrl: '',
   },
 ]
@@ -196,7 +196,7 @@ export const initialSalaryPaid = [
     status: 'Paid',
     month: 'Nov 2026',
     paidDate: '2026-11-30',
-    avatarColor: '#2563eb',
+    avatarColor: '#0f5c4d',
   },
   {
     id: 'sal-2',
@@ -208,7 +208,7 @@ export const initialSalaryPaid = [
     status: 'Paid',
     month: 'Nov 2026',
     paidDate: '2026-11-30',
-    avatarColor: '#7c3aed',
+    avatarColor: '#5c4d7d',
   },
   {
     id: 'sal-3',
@@ -220,7 +220,7 @@ export const initialSalaryPaid = [
     status: 'Paid',
     month: 'Nov 2026',
     paidDate: '2026-11-30',
-    avatarColor: '#d97706',
+    avatarColor: '#b26e17',
   },
   {
     id: 'sal-4',
@@ -232,7 +232,7 @@ export const initialSalaryPaid = [
     status: 'Paid',
     month: 'Oct 2026',
     paidDate: '2026-10-31',
-    avatarColor: '#db2777',
+    avatarColor: '#8f3448',
   },
 ]
 
@@ -247,7 +247,7 @@ export const initialSalaryRequests = [
     amount: 16500,
     note: 'Full month billing shift + weekend coverage',
     status: 'Pending',
-    avatarColor: '#2563eb',
+    avatarColor: '#0f5c4d',
   },
   {
     id: 'sreq-2',
@@ -259,7 +259,7 @@ export const initialSalaryRequests = [
     amount: 16000,
     note: 'Monthly salary payout request',
     status: 'Pending',
-    avatarColor: '#7c3aed',
+    avatarColor: '#5c4d7d',
   },
   {
     id: 'sreq-3',
@@ -271,7 +271,7 @@ export const initialSalaryRequests = [
     amount: 17000,
     note: 'Regular monthly payroll',
     status: 'Pending',
-    avatarColor: '#d97706',
+    avatarColor: '#b26e17',
   },
   {
     id: 'sreq-4',
@@ -283,7 +283,7 @@ export const initialSalaryRequests = [
     amount: 15500,
     note: 'Monthly cashier salary',
     status: 'Pending',
-    avatarColor: '#1d4ed8',
+    avatarColor: '#2d6a5f',
   },
   {
     id: 'sreq-5',
@@ -295,7 +295,7 @@ export const initialSalaryRequests = [
     amount: 16500,
     note: 'November payroll approved and disbursed',
     status: 'Approved',
-    avatarColor: '#2563eb',
+    avatarColor: '#0f5c4d',
   },
 ]
 
@@ -613,7 +613,7 @@ export const initialAttendance = [
     checkOut: '06:05 PM',
     status: 'Present',
     note: 'Morning billing counter',
-    avatarColor: '#2563eb',
+    avatarColor: '#0f5c4d',
   },
   {
     id: 'att-2',
@@ -626,7 +626,7 @@ export const initialAttendance = [
     checkOut: '06:15 PM',
     status: 'Late',
     note: 'Arrived 24 mins late',
-    avatarColor: '#0d9488',
+    avatarColor: '#155360',
   },
   {
     id: 'att-3',
@@ -639,7 +639,7 @@ export const initialAttendance = [
     checkOut: '06:00 PM',
     status: 'Present',
     note: 'On time',
-    avatarColor: '#7c3aed',
+    avatarColor: '#5c4d7d',
   },
   {
     id: 'att-4',
@@ -652,7 +652,7 @@ export const initialAttendance = [
     checkOut: '01:30 PM',
     status: 'Half Day',
     note: 'Approved afternoon leave',
-    avatarColor: '#d97706',
+    avatarColor: '#b26e17',
   },
   {
     id: 'att-5',
@@ -665,7 +665,7 @@ export const initialAttendance = [
     checkOut: '-',
     status: 'On Leave',
     note: 'Medical leave approved',
-    avatarColor: '#db2777',
+    avatarColor: '#8f3448',
   },
   {
     id: 'att-6',
@@ -678,7 +678,7 @@ export const initialAttendance = [
     checkOut: '-',
     status: 'Absent',
     note: 'No check-in recorded',
-    avatarColor: '#1d4ed8',
+    avatarColor: '#2d6a5f',
   },
   {
     id: 'att-7',
@@ -691,7 +691,7 @@ export const initialAttendance = [
     checkOut: '06:02 PM',
     status: 'Present',
     note: 'On time',
-    avatarColor: '#2563eb',
+    avatarColor: '#0f5c4d',
   },
   {
     id: 'att-8',
@@ -704,7 +704,7 @@ export const initialAttendance = [
     checkOut: '06:10 PM',
     status: 'Present',
     note: 'Audit closing shift',
-    avatarColor: '#0d9488',
+    avatarColor: '#155360',
   },
   {
     id: 'att-9',
@@ -717,7 +717,7 @@ export const initialAttendance = [
     checkOut: '06:00 PM',
     status: 'Present',
     note: 'On time',
-    avatarColor: '#d97706',
+    avatarColor: '#b26e17',
   },
   {
     id: 'att-10',
@@ -730,7 +730,7 @@ export const initialAttendance = [
     checkOut: '06:20 PM',
     status: 'Late',
     note: 'Traffic delay',
-    avatarColor: '#db2777',
+    avatarColor: '#8f3448',
   },
 ]
 
@@ -761,7 +761,7 @@ export const initialLoginLogs = [
     ipAddress: '192.168.1.24',
     device: 'POS Terminal #1 • Windows',
     status: 'Active',
-    avatarColor: '#2563eb',
+    avatarColor: '#0f5c4d',
   },
   {
     id: 'log-3',
@@ -775,7 +775,7 @@ export const initialLoginLogs = [
     ipAddress: '192.168.1.31',
     device: 'Edge • Windows',
     status: 'Active',
-    avatarColor: '#0d9488',
+    avatarColor: '#155360',
   },
   {
     id: 'log-4',
@@ -789,7 +789,7 @@ export const initialLoginLogs = [
     ipAddress: '192.168.1.27',
     device: 'POS Terminal #2 • Windows',
     status: 'Signed Out',
-    avatarColor: '#7c3aed',
+    avatarColor: '#5c4d7d',
   },
   {
     id: 'log-5',
@@ -803,7 +803,7 @@ export const initialLoginLogs = [
     ipAddress: '10.10.4.18',
     device: 'Chrome • Windows',
     status: 'Signed Out',
-    avatarColor: '#d97706',
+    avatarColor: '#b26e17',
   },
   {
     id: 'log-6',
@@ -817,7 +817,7 @@ export const initialLoginLogs = [
     ipAddress: '10.10.7.14',
     device: 'Firefox • Windows',
     status: 'Signed Out',
-    avatarColor: '#db2777',
+    avatarColor: '#8f3448',
   },
   {
     id: 'log-7',
@@ -831,7 +831,7 @@ export const initialLoginLogs = [
     ipAddress: '10.10.9.22',
     device: 'POS Terminal #1 • Windows',
     status: 'Signed Out',
-    avatarColor: '#1d4ed8',
+    avatarColor: '#2d6a5f',
   },
 ]
 
@@ -841,7 +841,7 @@ export const initialMessages = [
     branch: 'Kochi Branch',
     senderName: 'Peni Alitas',
     senderRole: 'Accountant',
-    avatarColor: '#0d9488',
+    avatarColor: '#155360',
     date: '2026-12-03',
     time: '09:35 AM',
     text: 'Morning Admin, Wheat Flour 5kg stock is down to 24 units in Kochi. Please approve restock.',
@@ -861,7 +861,7 @@ export const initialMessages = [
     branch: 'Kochi Branch',
     senderName: 'Joon Ajay',
     senderRole: 'Staff',
-    avatarColor: '#2563eb',
+    avatarColor: '#0f5c4d',
     date: '2026-12-03',
     time: '10:05 AM',
     text: 'Counter 1 tally matches UPI and Cash receipts. Ready for afternoon delivery.',
@@ -871,7 +871,7 @@ export const initialMessages = [
     branch: 'Kannur Branch',
     senderName: 'Jach Mara',
     senderRole: 'Staff',
-    avatarColor: '#d97706',
+    avatarColor: '#b26e17',
     date: '2026-12-03',
     time: '10:20 AM',
     text: 'Uploaded 50x Milk and 20x Bread stock request in Approval Inbox for Kannur Branch.',
@@ -891,7 +891,7 @@ export const initialMessages = [
     branch: 'Kozhikode Branch',
     senderName: 'Aoinna Sarma',
     senderRole: 'Accountant',
-    avatarColor: '#db2777',
+    avatarColor: '#8f3448',
     date: '2026-12-02',
     time: '05:15 PM',
     text: 'Kozhikode monthly payroll summary has been submitted for Admin review.',
@@ -901,7 +901,7 @@ export const initialMessages = [
     branch: 'Thiruvananthapuram Branch',
     senderName: 'Staff John',
     senderRole: 'Staff',
-    avatarColor: '#1d4ed8',
+    avatarColor: '#2d6a5f',
     date: '2026-12-02',
     time: '04:40 PM',
     text: 'Brown Bread stock hit zero after evening rush; urgent restock needed for Trivandrum.',
@@ -921,7 +921,7 @@ export const initialLeaveRequests = [
     days: 2,
     reason: 'Family function out of station',
     status: 'Pending',
-    avatarColor: '#2563eb',
+    avatarColor: '#0f5c4d',
   },
   {
     id: 'lv-2',
@@ -935,7 +935,7 @@ export const initialLeaveRequests = [
     days: 1,
     reason: 'Dental appointment and checkup',
     status: 'Pending',
-    avatarColor: '#d97706',
+    avatarColor: '#b26e17',
   },
   {
     id: 'lv-3',
@@ -949,7 +949,7 @@ export const initialLeaveRequests = [
     days: 1,
     reason: 'Personal bank work in the afternoon',
     status: 'Pending',
-    avatarColor: '#0d9488',
+    avatarColor: '#155360',
   },
   {
     id: 'lv-4',
@@ -963,7 +963,7 @@ export const initialLeaveRequests = [
     days: 1,
     reason: 'Fever and doctor rest advice',
     status: 'Approved',
-    avatarColor: '#db2777',
+    avatarColor: '#8f3448',
   },
   {
     id: 'lv-5',
@@ -977,7 +977,7 @@ export const initialLeaveRequests = [
     days: 2,
     reason: 'Requested during peak month-end closing',
     status: 'Rejected',
-    avatarColor: '#1d4ed8',
+    avatarColor: '#2d6a5f',
   },
 ]
 

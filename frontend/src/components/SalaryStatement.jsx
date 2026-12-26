@@ -46,7 +46,7 @@ export default function SalaryStatement() {
       month: 'Dec 2026',
       amount: '16500',
       note: '',
-      avatarColor: branchStaff?.avatarColor || '#2563eb',
+      avatarColor: branchStaff?.avatarColor || 'var(--brand-primary)',
     }
   })
 
@@ -140,7 +140,7 @@ export default function SalaryStatement() {
       requestedBy: branchAcc ? `${branchAcc.name} (Accountant)` : `${nextBranch} Accountant`,
       staffName: branchStaff?.name || '',
       role: branchStaff?.role || 'Staff',
-      avatarColor: branchStaff?.avatarColor || '#2563eb',
+      avatarColor: branchStaff?.avatarColor || 'var(--brand-primary)',
     }))
   }
 
@@ -375,13 +375,13 @@ export default function SalaryStatement() {
                       <h2 className="card-title" style={{ fontSize: 15, margin: 0 }}>
                         Salary Payout Request — {req.staffName}
                       </h2>
-                      <div style={{ fontSize: 12.5, color: '#334155' }}>
+                      <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
                         Requested by: <strong>{req.requestedBy}</strong> • {req.branch}
                       </div>
                     </div>
                   </div>
 
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a', marginTop: 6 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)', marginTop: 6 }}>
                     {req.month} • {formatINRCompact(req.amount)} ({req.role}) — {req.note}
                   </div>
 
@@ -420,7 +420,7 @@ export default function SalaryStatement() {
             ))}
 
             {filteredRequests.length === 0 && (
-              <div className="card" style={{ textAlign: 'center', color: '#64748b', padding: 28 }}>
+              <div className="card" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 28 }}>
                 No {requestStatusTab === 'All' ? '' : requestStatusTab.toLowerCase()} salary
                 requests match the selected filters.
               </div>
@@ -455,7 +455,7 @@ export default function SalaryStatement() {
                           </div>
                           <div>
                             <div style={{ fontWeight: 700, fontSize: 13.5 }}>{entry.staffName}</div>
-                            <div style={{ fontSize: 12, color: '#64748b' }}>
+                            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                               {entry.branch}
                               {entry.requestedBy ? ` • Req: ${entry.requestedBy}` : ''}
                             </div>
@@ -480,9 +480,9 @@ export default function SalaryStatement() {
                             aria-label={`View payslip for ${entry.staffName}`}
                             onClick={() => setSelectedPayslip(entry)}
                             style={{
-                              border: '1px solid #cbd5e1',
-                              background: '#f8fafc',
-                              color: '#1d64b8',
+                              border: '1px solid var(--border-strong)',
+                              background: 'var(--surface-hover)',
+                              color: 'var(--brand-primary)',
                               borderRadius: 6,
                               padding: '4px 6px',
                               cursor: 'pointer',
@@ -499,7 +499,7 @@ export default function SalaryStatement() {
 
                   {filteredPaid.length === 0 && (
                     <tr>
-                      <td colSpan={3} style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
+                      <td colSpan={3} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                         No paid salary records match the selected filters.
                       </td>
                     </tr>
@@ -541,7 +541,7 @@ export default function SalaryStatement() {
 
                   {filteredHistory.length === 0 && (
                     <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
+                      <td colSpan={5} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                         No branch payroll records match the selected filters.
                       </td>
                     </tr>
@@ -559,13 +559,13 @@ export default function SalaryStatement() {
             <h3 style={{ margin: '0 0 8px', fontSize: 17 }}>
               Salary Slip — {selectedPayslip.month}
             </h3>
-            <p style={{ margin: '0 0 14px', fontSize: 13, color: '#475569' }}>
+            <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--text-secondary)' }}>
               {selectedPayslip.staffName} • {selectedPayslip.branch}
             </p>
             <div
               style={{
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: 'var(--surface-hover)',
+                border: '1px solid var(--border-subtle)',
                 borderRadius: 8,
                 padding: 12,
                 fontSize: 13,

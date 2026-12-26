@@ -17,14 +17,14 @@ import {
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', Icon: GridIcon },
-  { to: '/branches', label: 'Branch Management', Icon: BranchUsersIcon },
+  { to: '/branches', label: 'Branch management', Icon: BranchUsersIcon },
   { to: '/users', label: 'User creation', Icon: UserPlusIcon },
   { to: '/attendance', label: 'Attendance', Icon: AttendanceIcon },
   { to: '/approvals', label: 'Approval inbox', Icon: InboxIcon },
   { to: '/messages', label: 'Messages', Icon: MessageIcon },
   { to: '/salary', label: 'Salary statement', Icon: DocumentIcon },
   { to: '/reports', label: 'Reports', Icon: ReportChartIcon },
-  { to: '/settings', label: 'company & system', Icon: FolderSettingsIcon },
+  { to: '/settings', label: 'Company & system', Icon: FolderSettingsIcon },
 ]
 
 export default function Sidebar({ isOpen, onClose }) {
@@ -40,7 +40,7 @@ export default function Sidebar({ isOpen, onClose }) {
   return (
     <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
       <div className="sidebar-top">
-        <div className="sidebar-brand">ADMIN</div>
+        <div className="sidebar-brand">Billing Admin</div>
 
         <nav className="sidebar-nav" aria-label="Admin navigation">
           {navItems.map(({ to, label, Icon }) => (

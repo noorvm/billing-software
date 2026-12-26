@@ -86,10 +86,10 @@ export default function ApprovalInbox() {
               <h2 className="card-title" style={{ fontSize: 15, marginBottom: 6 }}>
                 {item.type}
               </h2>
-              <div style={{ fontSize: 13, color: '#334155', marginBottom: 3 }}>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 3 }}>
                 Requested by: {item.requestedBy}
               </div>
-              <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
+              <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)' }}>
                 {item.detail}
               </div>
 
@@ -127,8 +127,8 @@ export default function ApprovalInbox() {
                     height: 28,
                     borderRadius: '50%',
                     border: 'none',
-                    background: '#dcfce7',
-                    color: '#15803d',
+                    background: 'var(--green-bg)',
+                    color: 'var(--green-text)',
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -137,7 +137,7 @@ export default function ApprovalInbox() {
                 >
                   <CheckCircleIcon size={15} />
                 </button>
-                <span style={{ color: '#94a3b8', fontSize: 13 }}>→</span>
+                <span style={{ color: 'var(--text-muted)', fontSize: 13 }}>→</span>
                 <button
                   type="button"
                   title="Reject"
@@ -148,8 +148,8 @@ export default function ApprovalInbox() {
                     height: 28,
                     borderRadius: '50%',
                     border: 'none',
-                    background: '#fee2e2',
-                    color: '#b91c1c',
+                    background: 'var(--red-bg)',
+                    color: 'var(--red-text)',
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -174,7 +174,7 @@ export default function ApprovalInbox() {
         ))}
 
         {visibleItems.length === 0 && (
-          <div className="card" style={{ textAlign: 'center', color: '#64748b', padding: 28 }}>
+          <div className="card" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 28 }}>
             No {activeTab === 'All' ? '' : activeTab.toLowerCase()} approval requests found.
           </div>
         )}

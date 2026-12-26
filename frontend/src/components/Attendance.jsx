@@ -217,7 +217,7 @@ export default function Attendance() {
     const matchedUser = users.find((u) => u.id === form.userId)
     markAttendance({
       ...form,
-      avatarColor: matchedUser?.avatarColor || '#1d64b8',
+      avatarColor: matchedUser?.avatarColor || '#0f5c4d',
     })
     setNotice(`Attendance saved for ${form.staffName.trim()} (${form.date}) as ${form.status}.`)
     setShowMarkModal(false)
@@ -230,7 +230,7 @@ export default function Attendance() {
     const matchedUser = users.find((u) => u.id === leaveForm.userId)
     submitLeaveRequest({
       ...leaveForm,
-      avatarColor: matchedUser?.avatarColor || '#1d64b8',
+      avatarColor: matchedUser?.avatarColor || '#0f5c4d',
     })
     setActiveSection('leave')
     setLeaveFilterTab('Pending')
@@ -458,7 +458,7 @@ export default function Attendance() {
                           </div>
                           <div>
                             <div style={{ fontWeight: 700, fontSize: 13.5 }}>{entry.staffName}</div>
-                            <div style={{ fontSize: 12, color: '#64748b' }}>{entry.role}</div>
+                            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{entry.role}</div>
                           </div>
                         </div>
                       </td>
@@ -472,13 +472,13 @@ export default function Attendance() {
                       <td className="tabular-nums" style={{ whiteSpace: 'nowrap' }}>
                         {entry.checkOut}
                       </td>
-                      <td style={{ color: '#475569' }}>{entry.note || '—'}</td>
+                      <td style={{ color: 'var(--text-secondary)' }}>{entry.note || '—'}</td>
                     </tr>
                   ))}
 
                   {filteredRecords.length === 0 && (
                     <tr>
-                      <td colSpan={6} style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
+                      <td colSpan={6} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                         No attendance records match the selected filters.
                       </td>
                     </tr>
@@ -551,7 +551,7 @@ export default function Attendance() {
                             </div>
                             <div>
                               <div style={{ fontWeight: 700, fontSize: 13.5 }}>{item.staffName}</div>
-                              <div style={{ fontSize: 12, color: '#64748b' }}>
+                              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                                 {item.role} • {item.branch}
                               </div>
                             </div>
@@ -577,7 +577,7 @@ export default function Attendance() {
 
                     {staffSummary.length === 0 && (
                       <tr>
-                        <td colSpan={4} style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
+                        <td colSpan={4} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                           No staff records match the current filter.
                         </td>
                       </tr>
@@ -630,13 +630,13 @@ export default function Attendance() {
                       <h2 className="card-title" style={{ fontSize: 15, margin: 0 }}>
                         {item.leaveType} Request
                       </h2>
-                      <div style={{ fontSize: 12.5, color: '#334155' }}>
+                      <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
                         Requested by: {item.staffName} ({item.role} • {item.branch})
                       </div>
                     </div>
                   </div>
 
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a', marginTop: 6 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)', marginTop: 6 }}>
                     {item.fromDate === item.toDate
                       ? item.fromDate
                       : `${item.fromDate} → ${item.toDate}`}{' '}
@@ -678,7 +678,7 @@ export default function Attendance() {
             ))}
 
             {filteredLeaves.length === 0 && (
-              <div className="card" style={{ textAlign: 'center', color: '#64748b', padding: 28 }}>
+              <div className="card" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 28 }}>
                 No {leaveFilterTab === 'All' ? '' : leaveFilterTab.toLowerCase()} leave requests
                 found.
               </div>
