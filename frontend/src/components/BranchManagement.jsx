@@ -4,8 +4,8 @@ import { BranchUsersIcon, SearchIcon, UserPlusIcon } from './Icons'
 
 function getRemoveButtonStyle(count) {
   return {
-    color: count <= 0 ? '#94a3b8' : '#b91c1c',
-    borderColor: count <= 0 ? '#e2e8f0' : '#fecaca',
+    color: count <= 0 ? 'var(--text-muted)' : 'var(--red-text)',
+    borderColor: count <= 0 ? 'var(--border-subtle)' : 'var(--red-border)',
     cursor: count <= 0 ? 'not-allowed' : 'pointer',
   }
 }
@@ -188,8 +188,8 @@ export default function BranchManagement() {
             className="card"
             style={{
               marginTop: 24,
-              borderColor: '#cbd5e1',
-              boxShadow: '0 8px 20px rgba(15, 23, 42, 0.08)',
+              borderColor: 'var(--border-strong)',
+              boxShadow: '0 8px 20px rgba(24, 36, 32, 0.1)',
             }}
           >
             <div
@@ -223,7 +223,7 @@ export default function BranchManagement() {
               <div
                 style={{
                   flex: 1,
-                  background: '#f1f5f9',
+                  background: 'var(--surface-sunken)',
                   borderRadius: 6,
                   padding: '8px 12px',
                   fontSize: 13,
@@ -236,7 +236,7 @@ export default function BranchManagement() {
               <div
                 style={{
                   flex: 1,
-                  background: '#f1f5f9',
+                  background: 'var(--surface-sunken)',
                   borderRadius: 6,
                   padding: '8px 12px',
                   fontSize: 13,
@@ -248,7 +248,7 @@ export default function BranchManagement() {
               </div>
             </div>
 
-            <div style={{ fontSize: 12.5, color: '#475569', marginBottom: 14 }}>
+            <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginBottom: 14 }}>
               <div>
                 <strong>Location:</strong> {activeBranch.location}
               </div>
@@ -306,9 +306,9 @@ export default function BranchManagement() {
           style={{
             fontSize: 12.5,
             fontWeight: 700,
-            color: '#475569',
+            color: 'var(--text-secondary)',
             paddingBottom: 10,
-            borderBottom: '1px solid #e2e8f0',
+            borderBottom: '1px solid var(--border-subtle)',
           }}
         >
           Branch
@@ -328,9 +328,9 @@ export default function BranchManagement() {
                   gap: 12,
                   padding: '12px 10px',
                   borderRadius: 8,
-                  backgroundColor: isSelected ? '#f8fafc' : 'transparent',
+                  backgroundColor: isSelected ? 'var(--surface-hover)' : 'transparent',
                   borderBottom:
-                    idx === filteredBranches.length - 1 ? 'none' : '1px solid #f1f5f9',
+                    idx === filteredBranches.length - 1 ? 'none' : '1px solid var(--surface-sunken)',
                   cursor: 'pointer',
                   flexWrap: 'wrap',
                 }}
@@ -347,7 +347,7 @@ export default function BranchManagement() {
                   </div>
                 </div>
 
-                <div style={{ fontSize: 12.5, color: '#64748b' }}>
+                <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
                   {branch.location}
                 </div>
               </div>
@@ -355,7 +355,7 @@ export default function BranchManagement() {
           })}
 
           {filteredBranches.length === 0 && (
-            <p style={{ color: '#64748b', fontSize: 13, margin: '16px 0 4px' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '16px 0 4px' }}>
               No branches match &ldquo;{search}&rdquo;.
             </p>
           )}

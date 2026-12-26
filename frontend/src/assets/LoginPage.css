@@ -1,84 +1,86 @@
-/* Center wrapper across the full screen */
+/* Login Portal — Malabar Ledger Theme */
 .login-wrapper {
-  width: 100vw;
+  width: 100%;
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f1f5f9;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding: 20px;
+  background: var(--page-bg, #ecefe9);
+  font-family: var(--font-body, 'IBM Plex Sans', system-ui, sans-serif);
   box-sizing: border-box;
 }
 
-/* White card container */
 .login-card {
-  background: #ffffff;
+  background: var(--card-bg, #fbfcfa);
   padding: 36px 30px;
-  border-radius: 12px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  border: 1px solid var(--card-border, #ced6cb);
+  border-top: 3px solid var(--brand-primary, #0f5c4d);
+  box-shadow: 0 6px 24px rgba(24, 36, 32, 0.06);
   width: 100%;
-  max-width: 350px;
-  text-align: center;
+  max-width: 370px;
+  text-align: left;
   box-sizing: border-box;
 }
 
 .login-card h2 {
-  margin: 0 0 6px 0;
-  color: #1e293b;
+  margin: 0 0 6px;
+  font-family: var(--font-display, 'Bricolage Grotesque', system-ui, sans-serif);
+  color: var(--text-primary, #182420);
   font-size: 24px;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .login-card p {
-  margin: 0 0 20px 0;
-  color: #64748b;
-  font-size: 13px;
+  margin: 0 0 22px;
+  color: var(--text-muted, #5b6d65);
+  font-size: 13.5px;
   font-weight: 500;
 }
 
-/* Form styling */
 .login-form {
   display: flex;
   flex-direction: column;
 }
 
-/* Input elements */
 .login-input {
   width: 100%;
-  padding: 12px 14px;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 6px;
+  padding: 11px 13px;
+  border: 1px solid var(--border-strong, #b4bfb0);
+  border-radius: 5px;
   font-size: 14px;
-  color: #0f172a;
-  background-color: #ffffff;
+  color: var(--text-primary, #182420);
+  background-color: var(--surface-hover, #f3f6f1);
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
 }
 
 .login-input:focus {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  background-color: var(--card-bg, #fbfcfa);
+  border-color: var(--brand-primary, #0f5c4d);
+  box-shadow: 0 0 0 3px var(--brand-primary-soft, #e0efe9);
 }
 
-/* Submit button */
 .login-submit-btn {
   width: 100%;
-  padding: 12px;
-  background-color: #2563eb;
-  color: #ffffff;
+  padding: 11px 16px;
+  background-color: var(--brand-primary, #0f5c4d);
+  color: #fbfcfa;
   border: none;
   border-radius: 6px;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.14s ease;
 }
 
 .login-submit-btn:hover {
-  background-color: #1d4ed8;
+  background-color: var(--brand-primary-hover, #0a463a);
 }
 
 .login-submit-btn:active {
-  background-color: #1e40af;
+  background-color: #08382e;
 }

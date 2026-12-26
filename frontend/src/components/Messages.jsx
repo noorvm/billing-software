@@ -34,7 +34,7 @@ export default function Messages() {
         name: 'Admin',
         role: 'Admin',
         branch: 'all',
-        avatarColor: '#0e2a4d',
+        avatarColor: '#132622',
         photoUrl: '',
       }
     }
@@ -44,7 +44,7 @@ export default function Messages() {
         name: 'Admin',
         role: 'Admin',
         branch: 'all',
-        avatarColor: '#0e2a4d',
+        avatarColor: '#132622',
         photoUrl: '',
       }
     )
@@ -169,7 +169,7 @@ export default function Messages() {
       </div>
 
       {!isAdmin && (
-        <div className="notice-banner" style={{ background: '#fef3c7', borderColor: '#fde68a', color: '#92400e' }}>
+        <div className="notice-banner" style={{ background: 'var(--amber-bg)', borderColor: 'var(--amber-border)', color: 'var(--amber-text)' }}>
           <span>
             Branch-scoped view: <strong>{activeUser.name}</strong> ({activeUser.role}) can only view
             and send messages for <strong>{activeUser.branch}</strong>.
@@ -209,9 +209,9 @@ export default function Messages() {
                   borderRadius: 8,
                   border:
                     effectiveSelectedBranch === 'all'
-                      ? '1px solid #1d64b8'
-                      : '1px solid #e2e8f0',
-                  background: effectiveSelectedBranch === 'all' ? '#eff6ff' : '#ffffff',
+                      ? '1px solid var(--brand-primary)'
+                      : '1px solid var(--border-subtle)',
+                  background: effectiveSelectedBranch === 'all' ? 'var(--brand-primary-soft)' : 'var(--card-bg)',
                   cursor: 'pointer',
                 }}
               >
@@ -223,10 +223,10 @@ export default function Messages() {
                     marginBottom: 4,
                   }}
                 >
-                  <strong style={{ fontSize: 13.5, color: '#0f172a' }}>All Branches</strong>
+                  <strong style={{ fontSize: 13.5, color: 'var(--text-primary)' }}>All Branches</strong>
                   <span className="badge badge-blue">{messages.length} msgs</span>
                 </div>
-                <div style={{ fontSize: 12, color: '#64748b' }}>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                   Combined Admin, Staff &amp; Accountant feed across every branch
                 </div>
               </button>
@@ -243,8 +243,8 @@ export default function Messages() {
                     textAlign: 'left',
                     padding: '10px 12px',
                     borderRadius: 8,
-                    border: isSelected ? '1px solid #1d64b8' : '1px solid #e2e8f0',
-                    background: isSelected ? '#eff6ff' : '#ffffff',
+                    border: isSelected ? '1px solid var(--brand-primary)' : '1px solid var(--border-subtle)',
+                    background: isSelected ? 'var(--brand-primary-soft)' : 'var(--card-bg)',
                     cursor: isAdmin ? 'pointer' : 'default',
                   }}
                 >
@@ -256,13 +256,13 @@ export default function Messages() {
                       marginBottom: 4,
                     }}
                   >
-                    <strong style={{ fontSize: 13.5, color: '#0f172a' }}>{branch.name}</strong>
+                    <strong style={{ fontSize: 13.5, color: 'var(--text-primary)' }}>{branch.name}</strong>
                     <span className="badge badge-green">{branch.count} msgs</span>
                   </div>
                   <div
                     style={{
                       fontSize: 12,
-                      color: '#64748b',
+                      color: 'var(--text-muted)',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -286,7 +286,7 @@ export default function Messages() {
               gap: 10,
               paddingBottom: 12,
               marginBottom: 14,
-              borderBottom: '1px solid #e2e8f0',
+              borderBottom: '1px solid var(--border-subtle)',
               flexWrap: 'wrap',
             }}
           >
@@ -296,7 +296,7 @@ export default function Messages() {
                   ? 'All Branch Messages'
                   : `${effectiveSelectedBranch} Messages`}
               </h2>
-              <div style={{ fontSize: 12, color: '#64748b' }}>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                 Admin, Staff &amp; Accountant Communication
               </div>
             </div>
@@ -326,8 +326,8 @@ export default function Messages() {
                   style={{
                     padding: '10px 12px',
                     borderRadius: 8,
-                    border: isFromAdmin ? '1px solid #bfdbfe' : '1px solid #e2e8f0',
-                    background: isFromAdmin ? '#eff6ff' : '#f8fafc',
+                    border: isFromAdmin ? '1px solid var(--brand-primary-border)' : '1px solid var(--border-subtle)',
+                    background: isFromAdmin ? 'var(--brand-primary-soft)' : 'var(--surface-hover)',
                   }}
                 >
                   <div
@@ -368,9 +368,9 @@ export default function Messages() {
                       <span
                         style={{
                           fontSize: 11.5,
-                          color: '#475569',
-                          background: '#ffffff',
-                          border: '1px solid #e2e8f0',
+                          color: 'var(--text-secondary)',
+                          background: 'var(--card-bg)',
+                          border: '1px solid var(--border-subtle)',
                           borderRadius: 4,
                           padding: '1px 6px',
                         }}
@@ -379,12 +379,12 @@ export default function Messages() {
                       </span>
                     </div>
 
-                    <span className="tabular-nums" style={{ fontSize: 11.5, color: '#64748b' }}>
+                    <span className="tabular-nums" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
                       {msg.date} • {msg.time}
                     </span>
                   </div>
 
-                  <div style={{ fontSize: 13, color: '#0f172a', lineHeight: 1.45 }}>
+                  <div style={{ fontSize: 13, color: 'var(--text-primary)', lineHeight: 1.45 }}>
                     {msg.text}
                   </div>
                 </div>
@@ -392,7 +392,7 @@ export default function Messages() {
             })}
 
             {filteredMessages.length === 0 && (
-              <p style={{ color: '#64748b', fontSize: 13, textAlign: 'center', padding: '18px 0' }}>
+              <p style={{ color: 'var(--text-muted)', fontSize: 13, textAlign: 'center', padding: '18px 0' }}>
                 No messages found for this view.
               </p>
             )}
@@ -401,7 +401,7 @@ export default function Messages() {
           <form
             onSubmit={handleSend}
             style={{
-              borderTop: '1px solid #e2e8f0',
+              borderTop: '1px solid var(--border-subtle)',
               paddingTop: 14,
               display: 'flex',
               flexDirection: 'column',
@@ -412,7 +412,7 @@ export default function Messages() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <label
                   htmlFor="msg-target-branch"
-                  style={{ fontSize: 12.5, fontWeight: 600, color: '#334155' }}
+                  style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)' }}
                 >
                   Send to Branch:
                 </label>

@@ -292,7 +292,7 @@ export default function Reports() {
                           background: 'transparent',
                           border: 'none',
                           padding: 0,
-                          color: '#1d64b8',
+                          color: 'var(--brand-primary)',
                           fontWeight: 700,
                           cursor: 'pointer',
                           display: 'inline-flex',
@@ -307,7 +307,7 @@ export default function Reports() {
                     <td style={{ whiteSpace: 'nowrap' }}>{bill.date}</td>
                     <td>{bill.branch}</td>
                     <td>{bill.customer}</td>
-                    <td style={{ color: '#475569' }}>{bill.productSummary}</td>
+                    <td style={{ color: 'var(--text-secondary)' }}>{bill.productSummary}</td>
                     <td>{bill.paymentMode}</td>
                     <td className="tabular-nums" style={{ fontWeight: 700 }}>
                       {formatINR(bill.totalAmount)}
@@ -319,7 +319,7 @@ export default function Reports() {
                 ))}
                 {filteredBills.length === 0 && (
                   <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
+                    <td colSpan={8} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                       No sales bills match the selected filters.
                     </td>
                   </tr>
@@ -365,7 +365,7 @@ export default function Reports() {
                 ))}
                 {filteredProducts.length === 0 && (
                   <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
+                    <td colSpan={8} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                       No product sales records match the selected filters.
                     </td>
                   </tr>
@@ -415,7 +415,7 @@ export default function Reports() {
                 ))}
                 {filteredStocks.length === 0 && (
                   <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
+                    <td colSpan={8} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                       No stock records match the selected filters.
                     </td>
                   </tr>
@@ -457,7 +457,7 @@ export default function Reports() {
                     <td className="tabular-nums" style={{ fontWeight: 700 }}>
                       {formatINR(ret.refundAmount)}
                     </td>
-                    <td style={{ color: '#475569' }}>{ret.reason}</td>
+                    <td style={{ color: 'var(--text-secondary)' }}>{ret.reason}</td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         <span className={`badge ${getReturnBadgeClass(ret.status)}`}>
@@ -479,7 +479,7 @@ export default function Reports() {
                 ))}
                 {filteredReturns.length === 0 && (
                   <tr>
-                    <td colSpan={9} style={{ textAlign: 'center', color: '#64748b', padding: 24 }}>
+                    <td colSpan={9} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                       No product returns match the selected filters.
                     </td>
                   </tr>
@@ -494,13 +494,13 @@ export default function Reports() {
         <div className="modal-backdrop" onClick={() => setSelectedBill(null)}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <h3 style={{ margin: '0 0 6px', fontSize: 17 }}>Bill Details — {selectedBill.billNo}</h3>
-            <p style={{ margin: '0 0 14px', fontSize: 13, color: '#475569' }}>
+            <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--text-secondary)' }}>
               {selectedBill.date} • {selectedBill.branch}
             </p>
             <div
               style={{
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: 'var(--surface-hover)',
+                border: '1px solid var(--border-subtle)',
                 borderRadius: 8,
                 padding: 12,
                 fontSize: 13,
@@ -519,7 +519,7 @@ export default function Reports() {
                 <strong>{selectedBill.paymentMode}</strong>
               </div>
               <div>
-                <div style={{ color: '#64748b', marginBottom: 3 }}>Items ({selectedBill.itemsCount})</div>
+                <div style={{ color: 'var(--text-muted)', marginBottom: 3 }}>Items ({selectedBill.itemsCount})</div>
                 <div style={{ fontWeight: 600 }}>{selectedBill.productSummary}</div>
               </div>
               <div
@@ -527,7 +527,7 @@ export default function Reports() {
                   display: 'flex',
                   justifyContent: 'space-between',
                   paddingTop: 8,
-                  borderTop: '1px solid #e2e8f0',
+                  borderTop: '1px solid var(--border-subtle)',
                 }}
               >
                 <span>Grand Total</span>

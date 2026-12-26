@@ -89,10 +89,10 @@ export default function Layout() {
             {profileMenuOpen && (
               <div className="sidebar-profile-dropdown" role="menu" aria-label="Admin profile menu">
                 <div className="sidebar-profile-dropdown-header">
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#ffffff' }}>
+                  <div className="sidebar-profile-name">
                     {settings.adminName || 'Admin'}
                   </div>
-                  <div style={{ fontSize: 11, color: '#94a3b8' }}>
+                  <div className="sidebar-profile-role">
                     {settings.adminRole || 'Super Admin'}
                   </div>
                 </div>

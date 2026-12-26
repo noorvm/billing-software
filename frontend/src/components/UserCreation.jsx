@@ -26,7 +26,7 @@ function UserRow({ user, showBranchInSubtext }) {
         justifyContent: 'space-between',
         gap: 12,
         paddingBottom: 10,
-        borderBottom: '1px solid #f1f5f9',
+        borderBottom: '1px solid var(--surface-sunken)',
         flexWrap: 'wrap',
       }}
     >
@@ -51,9 +51,9 @@ function UserRow({ user, showBranchInSubtext }) {
               style={{
                 fontSize: 11,
                 fontWeight: 600,
-                color: '#475569',
-                background: '#f1f5f9',
-                border: '1px solid #e2e8f0',
+                color: 'var(--text-secondary)',
+                background: 'var(--surface-sunken)',
+                border: '1px solid var(--border-subtle)',
                 borderRadius: 4,
                 padding: '1px 6px',
               }}
@@ -61,7 +61,7 @@ function UserRow({ user, showBranchInSubtext }) {
               {user.uniqueId || user.id}
             </span>
           </div>
-          <div style={{ fontSize: 12, color: '#64748b' }}>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
             {showBranchInSubtext
               ? user.role === 'Staff'
                 ? user.branch
@@ -247,9 +247,9 @@ export default function UserCreation() {
         <div
           className="notice-banner"
           style={{
-            background: '#fee2e2',
-            borderColor: '#fecaca',
-            color: '#b91c1c',
+            background: 'var(--red-bg)',
+            borderColor: 'var(--red-border)',
+            color: 'var(--red-text)',
           }}
         >
           <span>{error}</span>
@@ -305,15 +305,15 @@ export default function UserCreation() {
                 onClick={() => photoInputRef.current?.click()}
                 style={{
                   flex: 1,
-                  border: '1.5px dashed #cbd5e1',
-                  background: '#f8fafc',
+                  border: '1.5px dashed var(--border-strong)',
+                  background: 'var(--surface-hover)',
                   borderRadius: 8,
                   padding: '12px 14px',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 12,
-                  color: '#475569',
+                  color: 'var(--text-secondary)',
                 }}
               >
                 {form.photoUrl ? (
@@ -325,7 +325,7 @@ export default function UserCreation() {
                       height: 44,
                       borderRadius: '50%',
                       objectFit: 'cover',
-                      border: '1px solid #cbd5e1',
+                      border: '1px solid var(--border-strong)',
                       flexShrink: 0,
                     }}
                   />
@@ -335,11 +335,11 @@ export default function UserCreation() {
                       width: 44,
                       height: 44,
                       borderRadius: '50%',
-                      background: '#e2e8f0',
+                      background: 'var(--border-subtle)',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      color: '#64748b',
+                      color: 'var(--text-muted)',
                       flexShrink: 0,
                     }}
                   >
@@ -347,10 +347,10 @@ export default function UserCreation() {
                   </span>
                 )}
                 <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>
                     {form.photoUrl ? 'Change Photo' : 'Upload User Photo'}
                   </div>
-                  <div style={{ fontSize: 11.5, color: '#64748b' }}>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
                     {form.photoName || 'PNG, JPG or WEBP'}
                   </div>
                 </div>
@@ -509,9 +509,9 @@ export default function UserCreation() {
                       justifyContent: 'space-between',
                       fontSize: 12,
                       fontWeight: 700,
-                      color: '#334155',
-                      background: '#f8fafc',
-                      border: '1px solid #e2e8f0',
+                      color: 'var(--text-secondary)',
+                      background: 'var(--surface-hover)',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: 6,
                       padding: '6px 10px',
                       marginBottom: 10,
@@ -538,7 +538,7 @@ export default function UserCreation() {
           )}
 
           {filteredUsers.length === 0 && (
-            <p style={{ color: '#64748b', fontSize: 13, margin: '8px 0 0' }}>
+            <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '8px 0 0' }}>
               No users match the selected filters.
             </p>
           )}

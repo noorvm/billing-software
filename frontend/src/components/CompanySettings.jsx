@@ -119,8 +119,8 @@ export default function CompanySettings() {
               type="button"
               onClick={() => fileInputRef.current?.click()}
               style={{
-                border: '1.5px dashed #cbd5e1',
-                background: '#f1f5f9',
+                border: '1.5px dashed var(--border-strong)',
+                background: 'var(--surface-sunken)',
                 borderRadius: 8,
                 padding: '22px 16px',
                 cursor: 'pointer',
@@ -129,7 +129,7 @@ export default function CompanySettings() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 6,
-                color: '#64748b',
+                color: 'var(--text-muted)',
               }}
             >
               {form.logoPreviewUrl ? (
@@ -234,12 +234,12 @@ export default function CompanySettings() {
               System Updates
             </h2>
 
-            <div style={{ fontSize: 13.5, color: '#334155', marginBottom: 10 }}>
+            <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginBottom: 10 }}>
               Current Version: <strong>{settings.version}</strong>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 13, color: '#475569' }}>Check for updates</span>
+              <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Check for updates</span>
               <button
                 type="button"
                 className="btn btn-outline"
@@ -251,7 +251,7 @@ export default function CompanySettings() {
             </div>
 
             {updateStatus && (
-              <div style={{ marginTop: 10, fontSize: 12.5, color: '#15803d', fontWeight: 600 }}>
+              <div style={{ marginTop: 10, fontSize: 12.5, color: 'var(--green-text)', fontWeight: 600 }}>
                 {updateStatus}
               </div>
             )}
