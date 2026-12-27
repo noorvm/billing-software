@@ -1,16 +1,12 @@
-import psycopg2
+import psycopg
+import os
+from dotenv import load_dotenv
 
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 
 def connect_databases():
-    conn = psycopg2.connect(
-            host="localhost",
-            database="exp_databases",
-            user="noor",
-            password="2003",
-            port="5432"
-        )
-    print("Postgres Connected Successfully")
-    return conn
-
+    return psycopg.connect(DATABASE_URL)
 
