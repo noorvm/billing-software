@@ -3,13 +3,27 @@ import { useBilling } from '../context/useBilling'
 import { UploadCloudIcon } from './Icons'
 
 export default function CompanySettings() {
-  const { settings, branches, users, updateSettings } = useBilling()
+  const {
+    settings,
+    products,
+    customers,
+    salesBills,
+    productReturns,
+    quotations,
+    updateSettings,
+  } = useBilling()
   const fileInputRef = useRef(null)
 
   const [form, setForm] = useState({
     companyName: settings.companyName,
+    ownerName: settings.ownerName,
     registeredAddress: settings.registeredAddress,
     contactEmail: settings.contactEmail,
+    contactPhone: settings.contactPhone || '',
+    gstNumber: settings.gstNumber || '',
+    storeUpiId: settings.storeUpiId || '',
+    invoicePrefix: settings.invoicePrefix || 'INV-2026-',
+    invoiceFooter: settings.invoiceFooter || '',
     twoFactorEnabled: settings.twoFactorEnabled,
     logoPreviewUrl: settings.logoPreviewUrl,
   })
@@ -19,7 +33,7 @@ export default function CompanySettings() {
   const handleSave = (e) => {
     e.preventDefault()
     updateSettings(form)
-    setNotice('Company profile & security settings saved.')
+    setNotice('Store profile, invoice defaults, and security settings saved.')
   }
 
   const handleLogoChange = (e) => {
@@ -33,20 +47,23 @@ export default function CompanySettings() {
   const handleManualBackup = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
-      company: form.companyName,
-      branchesCount: branches.length,
-      usersCount: users.length,
-      branches,
-      users,
+      store: form.companyName,
+      owner: form.ownerName,
+      products,
+      customers,
+      salesBills,
+      productReturns,
+      quotations,
+      settings: form,
     }
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = 'pos-billing-backup.json'
+    link.download = 'pos-store-backup.json'
     link.click()
     URL.revokeObjectURL(url)
-    setNotice('Manual backup downloaded (pos-billing-backup.json).')
+    setNotice('Full store backup downloaded (pos-store-backup.json).')
   }
 
   const handleToggleAutoBackup = () => {
@@ -66,8 +83,8 @@ export default function CompanySettings() {
     <section>
       <div className="page-header">
         <div>
-          <div className="page-kicker">ADMIN /</div>
-          <h1 className="page-title">Company &amp; System Settings</h1>
+          <div className="page-kicker">STORE /</div>
+          <h1 className="page-title">Store &amp; Billing Settings</h1>
         </div>
       </div>
 
@@ -86,28 +103,42 @@ export default function CompanySettings() {
       )}
 
       <div className="grid-settings">
-        {/* Company Profile */}
+        {/* Store & Invoice Profile */}
         <form className="card" onSubmit={handleSave}>
           <h2 className="card-title" style={{ fontSize: 15 }}>
-            Company Profile
+            Store Profile &amp; Invoice Defaults
           </h2>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="company-name">
-              Company Name
-            </label>
-            <input
-              id="company-name"
-              type="text"
-              className="form-input"
-              placeholder="e.g., POS Billing Inc"
-              value={form.companyName}
-              onChange={(e) => setForm((f) => ({ ...f, companyName: e.target.value }))}
-            />
+          <div className="grid-2">
+            <div className="form-group">
+              <label className="form-label" htmlFor="company-name">
+                Store / Business Name
+              </label>
+              <input
+                id="company-name"
+                type="text"
+                className="form-input"
+                value={form.companyName}
+                onChange={(e) => setForm((f) => ({ ...f, companyName: e.target.value }))}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="owner-name">
+                Owner Name
+              </label>
+              <input
+                id="owner-name"
+                type="text"
+                className="form-input"
+                value={form.ownerName}
+                onChange={(e) => setForm((f) => ({ ...f, ownerName: e.target.value }))}
+              />
+            </div>
           </div>
 
           <div className="form-group">
-            <span className="form-label">Logo Upload</span>
+            <span className="form-label">Store Logo</span>
             <input
               ref={fileInputRef}
               type="file"
@@ -122,7 +153,7 @@ export default function CompanySettings() {
                 border: '1.5px dashed var(--border-strong)',
                 background: 'var(--surface-sunken)',
                 borderRadius: 8,
-                padding: '22px 16px',
+                padding: '20px 16px',
                 cursor: 'pointer',
                 display: 'flex',
                 flexDirection: 'column',
@@ -135,13 +166,13 @@ export default function CompanySettings() {
               {form.logoPreviewUrl ? (
                 <img
                   src={form.logoPreviewUrl}
-                  alt="Company logo preview"
+                  alt="Store logo preview"
                   style={{ maxHeight: 54, objectFit: 'contain', borderRadius: 4 }}
                 />
               ) : (
                 <>
                   <UploadCloudIcon size={24} />
-                  <span style={{ fontSize: 12.5, fontWeight: 500 }}>Logo Upload</span>
+                  <span style={{ fontSize: 12.5, fontWeight: 500 }}>Upload Store Logo</span>
                 </>
               )}
             </button>
@@ -149,7 +180,7 @@ export default function CompanySettings() {
 
           <div className="form-group">
             <label className="form-label" htmlFor="company-address">
-              Registered Address
+              Store Address
             </label>
             <input
               id="company-address"
@@ -160,21 +191,92 @@ export default function CompanySettings() {
             />
           </div>
 
-          <div className="form-group" style={{ marginBottom: 16 }}>
-            <label className="form-label" htmlFor="company-email">
-              Contact Email
+          <div className="grid-2">
+            <div className="form-group">
+              <label className="form-label" htmlFor="company-email">
+                Contact Email
+              </label>
+              <input
+                id="company-email"
+                type="email"
+                className="form-input"
+                value={form.contactEmail}
+                onChange={(e) => setForm((f) => ({ ...f, contactEmail: e.target.value }))}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="company-phone">
+                Contact Phone
+              </label>
+              <input
+                id="company-phone"
+                type="text"
+                className="form-input"
+                value={form.contactPhone}
+                onChange={(e) => setForm((f) => ({ ...f, contactPhone: e.target.value }))}
+              />
+            </div>
+          </div>
+
+          <div className="grid-2">
+            <div className="form-group">
+              <label className="form-label" htmlFor="store-gstin">
+                Store GSTIN
+              </label>
+              <input
+                id="store-gstin"
+                type="text"
+                className="form-input"
+                value={form.gstNumber}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, gstNumber: e.target.value.toUpperCase() }))
+                }
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="store-upi">
+                UPI ID (printed on invoices)
+              </label>
+              <input
+                id="store-upi"
+                type="text"
+                className="form-input"
+                value={form.storeUpiId}
+                onChange={(e) => setForm((f) => ({ ...f, storeUpiId: e.target.value }))}
+              />
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="invoice-prefix">
+              Invoice Number Prefix
             </label>
             <input
-              id="company-email"
-              type="email"
+              id="invoice-prefix"
+              type="text"
               className="form-input"
-              value={form.contactEmail}
-              onChange={(e) => setForm((f) => ({ ...f, contactEmail: e.target.value }))}
+              value={form.invoicePrefix}
+              onChange={(e) => setForm((f) => ({ ...f, invoicePrefix: e.target.value }))}
+            />
+          </div>
+
+          <div className="form-group" style={{ marginBottom: 16 }}>
+            <label className="form-label" htmlFor="invoice-footer">
+              Invoice Footer Note
+            </label>
+            <input
+              id="invoice-footer"
+              type="text"
+              className="form-input"
+              value={form.invoiceFooter}
+              onChange={(e) => setForm((f) => ({ ...f, invoiceFooter: e.target.value }))}
             />
           </div>
 
           <button type="submit" className="btn btn-primary btn-full">
-            Save Settings
+            Save Store Settings
           </button>
         </form>
 
@@ -185,20 +287,26 @@ export default function CompanySettings() {
               Backup &amp; Security
             </h2>
 
+            <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginBottom: 12 }}>
+              Exports {products.length} products, {customers.length} customers,{' '}
+              {salesBills.length} invoices, {productReturns.length} returns, and{' '}
+              {quotations.length} quotations.
+            </div>
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
               <button
                 type="button"
                 className="btn btn-outline btn-full"
                 onClick={handleManualBackup}
               >
-                Manual Backup Download
+                Download Store Backup (JSON)
               </button>
               <button
                 type="button"
                 className="btn btn-outline btn-full"
                 onClick={handleToggleAutoBackup}
               >
-                Configure Auto-Backup ({settings.autoBackupSchedule})
+                Auto-Backup: {settings.autoBackupSchedule}
               </button>
             </div>
 
@@ -231,11 +339,13 @@ export default function CompanySettings() {
 
           <div className="card">
             <h2 className="card-title" style={{ fontSize: 15 }}>
-              System Updates
+              System Info
             </h2>
 
             <div style={{ fontSize: 13.5, color: 'var(--text-secondary)', marginBottom: 10 }}>
-              Current Version: <strong>{settings.version}</strong>
+              Mode: <strong>Single-Owner POS</strong>
+              <br />
+              Version: <strong>v{settings.version}</strong>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>

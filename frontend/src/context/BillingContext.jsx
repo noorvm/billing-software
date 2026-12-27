@@ -1,140 +1,346 @@
 import { useState } from 'react'
 import {
-  initialApprovals,
-  initialAttendance,
-  initialBranches,
-  initialLeaveRequests,
-  initialLoginLogs,
-  initialMessages,
+  initialCustomers,
   initialProductReturns,
   initialProductSales,
-  initialSalaryHistory,
-  initialSalaryPaid,
-  initialSalaryRequests,
+  initialProducts,
+  initialQuotations,
   initialSalesBills,
   initialSettings,
-  initialStockReport,
-  initialUsers,
 } from '../data/mockData'
 import { BillingContext } from './useBilling'
 
 export function BillingProvider({ children }) {
-  const [branches, setBranches] = useState(initialBranches)
-  const [users, setUsers] = useState(initialUsers)
-  const [approvals, setApprovals] = useState(initialApprovals)
-  const [salaryPaid, setSalaryPaid] = useState(initialSalaryPaid)
-  const [salaryRequests, setSalaryRequests] = useState(initialSalaryRequests)
-  const [salaryHistory, setSalaryHistory] = useState(initialSalaryHistory)
-  const [salesBills] = useState(initialSalesBills)
-  const [productSales] = useState(initialProductSales)
-  const [stockReport] = useState(initialStockReport)
+  const [products, setProducts] = useState(initialProducts)
+  const [customers, setCustomers] = useState(initialCustomers)
+  const [salesBills, setSalesBills] = useState(initialSalesBills)
+  const [productSales, setProductSales] = useState(initialProductSales)
   const [productReturns, setProductReturns] = useState(initialProductReturns)
-  const [attendance, setAttendance] = useState(initialAttendance)
-  const [leaveRequests, setLeaveRequests] = useState(initialLeaveRequests)
-  const [loginLogs, setLoginLogs] = useState(initialLoginLogs)
-  const [messages, setMessages] = useState(initialMessages)
+  const [quotations, setQuotations] = useState(initialQuotations)
   const [settings, setSettings] = useState(initialSettings)
 
-  const addBranch = ({ name, location, contact, gstin }) => {
-    const cleanName = name.trim()
-    if (!cleanName) return
-    const shortName = cleanName.replace(/\s*Branch$/i, '')
-    const displayName = /branch$/i.test(cleanName) ? cleanName : `${cleanName} Branch`
-
-    setBranches((prev) => [
-      ...prev,
-      {
-        id: `${shortName.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`,
-        name: displayName,
-        shortName,
-        location: location.trim() || 'Kerala, India',
-        contact: contact.trim() || '+91 98470 00000',
-        gstin: gstin.trim() || '32AABCU9603R9ZZ',
-        sales: 95000,
-        stockValue: 220000,
-        collectedAmount: 90000,
-        salaryPayroll: 25000,
-        billsCount: 40,
-        lowStockItems: 1,
-        staffCount: 4,
-        accountantCount: 1,
-        splitPercent: 12,
-        status: 'Active',
-      },
-    ])
+  const updateSettings = (patch) => {
+    setSettings((prev) => ({ ...prev, ...patch }))
   }
 
-  const updateBranchMemberCount = (branchId, roleType, delta) => {
-    setBranches((prev) =>
-      prev.map((branch) => {
-        if (branch.id !== branchId) return branch
-        if (roleType === 'accountant') {
-          return {
-            ...branch,
-            accountantCount: Math.max(0, branch.accountantCount + delta),
-          }
+  /* ----------------------------------------------------------------------
+   * Inventory / Products
+   * -------------------------------------------------------------------- */
+  const addProduct = (payload) => {
+    const cleanName = String(payload.name || '').trim()
+    if (!cleanName) return { ok: false, error: 'Product name is required.' }
+    const sku =
+      String(payload.id || '').trim().toUpperCase() ||
+      `PRD-${1007 + products.length}`
+    if (products.some((p) => p.id.toLowerCase() === sku.toLowerCase())) {
+      return { ok: false, error: `SKU "${sku}" already exists.` }
+    }
+
+    const newProduct = {
+      id: sku,
+      name: cleanName,
+      category: String(payload.category || 'General').trim() || 'General',
+      brand: String(payload.brand || 'Generic').trim() || 'Generic',
+      modelNo: String(payload.modelNo || '').trim(),
+      serialNo: String(payload.serialNo || `LOT-${Date.now().toString().slice(-6)}`).trim(),
+      barcode: String(payload.barcode || '').trim(),
+      unit: String(payload.unit || 'Pcs').trim() || 'Pcs',
+      qty: Math.max(0, Number(payload.qty) || 0),
+      lowStockThreshold: Math.max(0, Number(payload.lowStockThreshold) || 5),
+      hsnCode: String(payload.hsnCode || '').trim(),
+      gstPct: Math.max(0, Number(payload.gstPct) || 0),
+      purchasedPrice: Math.max(0, Number(payload.purchasedPrice) || 0),
+      sellPrice: Math.max(0, Number(payload.sellPrice) || 0),
+      mrp: Math.max(0, Number(payload.mrp) || Number(payload.sellPrice) || 0),
+    }
+
+    setProducts((prev) => [newProduct, ...prev])
+    return { ok: true, product: newProduct }
+  }
+
+  const updateProduct = (id, patch) => {
+    setProducts((prev) =>
+      prev.map((prod) => (prod.id === id ? { ...prod, ...patch } : prod)),
+    )
+  }
+
+  const adjustProductStock = (id, mode, amount) => {
+    const qtyVal = Number(amount)
+    if (!Number.isFinite(qtyVal) || qtyVal < 0) return
+    setProducts((prev) =>
+      prev.map((prod) => {
+        if (prod.id !== id) return prod
+        if (mode === 'set') return { ...prod, qty: Math.max(0, Math.floor(qtyVal)) }
+        if (mode === 'subtract') {
+          return { ...prod, qty: Math.max(0, Number(prod.qty) - Math.floor(qtyVal)) }
         }
-        return { ...branch, staffCount: Math.max(0, branch.staffCount + delta) }
+        return { ...prod, qty: Number(prod.qty) + Math.floor(qtyVal) }
       }),
     )
   }
 
-  const assignMemberToBranch = (branchId, roleType) => {
-    updateBranchMemberCount(branchId, roleType, 1)
+  const deleteProduct = (id) => {
+    setProducts((prev) => prev.filter((prod) => prod.id !== id))
   }
 
-  const removeMemberFromBranch = (branchId, roleType) => {
-    updateBranchMemberCount(branchId, roleType, -1)
+  /* ----------------------------------------------------------------------
+   * Customers
+   * -------------------------------------------------------------------- */
+  const addCustomer = (payload) => {
+    const cleanName = String(payload.name || '').trim()
+    if (!cleanName) return { ok: false, error: 'Customer name is required.' }
+    const newCustomer = {
+      id: `cust-${Date.now()}`,
+      name: cleanName,
+      phone: String(payload.phone || '').trim(),
+      email: String(payload.email || '').trim(),
+      state: String(payload.state || 'Kerala').trim() || 'Kerala',
+      address: String(payload.address || '').trim(),
+      customerType: payload.customerType === 'B2B' ? 'B2B' : 'B2C',
+      gstin: String(payload.gstin || '').trim().toUpperCase(),
+      creditLimit: Math.max(0, Number(payload.creditLimit) || 0),
+      outstanding: Math.max(0, Number(payload.outstanding) || 0),
+    }
+    setCustomers((prev) => [newCustomer, ...prev])
+    return { ok: true, customer: newCustomer }
   }
 
-  const addUser = ({ uniqueId, name, email, phone, role, branch, photoUrl }) => {
-    const cleanName = name.trim()
-    const cleanUniqueId = (uniqueId || '').trim()
-    if (!cleanName) {
-      return { ok: false, error: 'Full name is required.' }
-    }
-    if (!cleanUniqueId) {
-      return { ok: false, error: 'Unique User ID is required.' }
-    }
-
-    const duplicate = users.some(
-      (u) => (u.uniqueId || u.id).toLowerCase() === cleanUniqueId.toLowerCase(),
-    )
-    if (duplicate) {
-      return {
-        ok: false,
-        error: `Unique User ID "${cleanUniqueId}" is already assigned to another user.`,
-      }
-    }
-
-    const palette = ['#2563eb', '#0d9488', '#7c3aed', '#d97706', '#db2777', '#1d4ed8']
-    const avatarColor = palette[users.length % palette.length]
-
-    setUsers((prev) => [
-      {
-        id: `u-${Date.now()}`,
-        uniqueId: cleanUniqueId,
-        name: cleanName,
-        email: email.trim() || `${cleanName.toLowerCase().replace(/\s+/g, '.')}@skyebyte.in`,
-        phone: phone.trim() || '+91 98951 00000',
-        role,
-        branch,
-        avatarColor,
-        photoUrl: photoUrl || '',
-      },
-      ...prev,
-    ])
-    return { ok: true }
-  }
-
-  const updateApprovalStatus = (id, nextStatus) => {
-    setApprovals((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: nextStatus } : item)),
+  const updateCustomer = (id, patch) => {
+    setCustomers((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, ...patch } : c)),
     )
   }
 
-  const updateSettings = (patch) => {
-    setSettings((prev) => ({ ...prev, ...patch }))
+  const settleCustomerDue = (id, amount) => {
+    const pay = Number(amount)
+    if (!Number.isFinite(pay) || pay <= 0) return
+    setCustomers((prev) =>
+      prev.map((c) =>
+        c.id === id
+          ? { ...c, outstanding: Math.max(0, Number((c.outstanding - pay).toFixed(2))) }
+          : c,
+      ),
+    )
+  }
+
+  const deleteCustomer = (id) => {
+    setCustomers((prev) => prev.filter((c) => c.id !== id))
+  }
+
+  /* ----------------------------------------------------------------------
+   * Billing, Invoices, Returns & Quotations
+   * -------------------------------------------------------------------- */
+  const createSalesBill = (payload) => {
+    const today = payload.date || new Date().toISOString().slice(0, 10)
+    const month = today.slice(0, 7)
+    const numericSeq = 1045 + salesBills.length
+    const billNo = `${settings.invoicePrefix || 'INV-2026-'}${numericSeq}`
+    const items = Array.isArray(payload.items) ? payload.items : []
+    const totalAmount = Number(Number(payload.totalAmount || 0).toFixed(2))
+    const paidAmount = Math.min(
+      totalAmount,
+      Math.max(0, Number(Number(payload.paidAmount ?? totalAmount).toFixed(2))),
+    )
+    const status =
+      paidAmount >= totalAmount - 0.01
+        ? 'Paid'
+        : paidAmount > 0.01
+          ? 'Partial'
+          : 'Unpaid'
+
+    const productSummary =
+      items.length > 0
+        ? items.map((it) => `${it.name} (${it.qty}x)`).join(', ')
+        : 'Custom bill'
+    const itemsCount = items.reduce((sum, it) => sum + Number(it.qty || 0), 0)
+
+    const newBill = {
+      id: `bill-${Date.now()}`,
+      billNo,
+      date: today,
+      month,
+      billType: payload.billType || 'GST',
+      taxMode: payload.taxMode || 'INTRA',
+      customerId: payload.customerId || '',
+      customer:
+        String(payload.customerName || 'Walk-in Customer').trim() ||
+        'Walk-in Customer',
+      customerPhone: payload.customerPhone || '',
+      customerGstin: payload.customerGstin || '',
+      productSummary,
+      itemsCount,
+      paymentMode: payload.paymentMethod || 'Cash',
+      subtotal: Number(Number(payload.subtotal || 0).toFixed(2)),
+      discountAmount: Number(Number(payload.discountAmount || 0).toFixed(2)),
+      cgstAmount: Number(Number(payload.cgstAmount || 0).toFixed(2)),
+      sgstAmount: Number(Number(payload.sgstAmount || 0).toFixed(2)),
+      igstAmount: Number(Number(payload.igstAmount || 0).toFixed(2)),
+      gstAmount: Number(Number(payload.gstAmount || 0).toFixed(2)),
+      totalAmount,
+      paidAmount,
+      deliveryRequired: Boolean(payload.deliveryRequired),
+      deliveryAddress: payload.deliveryRequired
+        ? String(payload.deliveryAddress || '').trim()
+        : '',
+      deliveryPhone: payload.deliveryRequired
+        ? String(payload.deliveryPhone || payload.customerPhone || '').trim()
+        : '',
+      items,
+      notes: payload.notes || '',
+      status,
+    }
+
+    setSalesBills((prev) => [newBill, ...prev])
+
+    if (items.length > 0) {
+      setProducts((prev) =>
+        prev.map((prod) => {
+          const soldQty = items
+            .filter((it) => it.productId === prod.id)
+            .reduce((sum, it) => sum + Number(it.qty || 0), 0)
+          if (!soldQty) return prod
+          return { ...prod, qty: Math.max(0, Number(prod.qty) - soldQty) }
+        }),
+      )
+
+      setProductSales((prev) => {
+        const next = [...prev]
+        items.forEach((it) => {
+          const idx = next.findIndex(
+            (row) => row.sku === it.productId && row.month === month,
+          )
+          const lineRev = Number((Number(it.qty || 0) * Number(it.rate || 0)).toFixed(2))
+          if (idx !== -1) {
+            next[idx] = {
+              ...next[idx],
+              unitsSold: next[idx].unitsSold + Number(it.qty || 0),
+              revenue: Number((next[idx].revenue + lineRev).toFixed(2)),
+            }
+          } else {
+            const matchedProd = products.find((p) => p.id === it.productId)
+            next.unshift({
+              id: `ps-${Date.now()}-${it.productId}`,
+              sku: it.productId,
+              productName: it.name,
+              category: matchedProd?.category || 'General',
+              month,
+              unitsSold: Number(it.qty || 0),
+              unitPrice: Number(it.rate || 0),
+              revenue: lineRev,
+            })
+          }
+        })
+        return next
+      })
+    }
+
+    const balanceDue = Math.max(0, Number((totalAmount - paidAmount).toFixed(2)))
+    if (newBill.customerId && balanceDue > 0) {
+      setCustomers((prev) =>
+        prev.map((c) =>
+          c.id === newBill.customerId
+            ? { ...c, outstanding: Number((c.outstanding + balanceDue).toFixed(2)) }
+            : c,
+        ),
+      )
+    }
+
+    if (payload.sourceQuotationId) {
+      setQuotations((prev) =>
+        prev.map((q) =>
+          q.id === payload.sourceQuotationId
+            ? { ...q, status: 'Converted', convertedInvoiceNo: billNo }
+            : q,
+        ),
+      )
+    }
+
+    return newBill
+  }
+
+  const recordInvoicePayment = ({ invoiceId, amount, paymentMethod = 'UPI' }) => {
+    const bill = salesBills.find((b) => b.id === invoiceId || b.billNo === invoiceId)
+    const payAmt = Number(amount)
+    if (!bill || !Number.isFinite(payAmt) || payAmt <= 0) return null
+
+    const total = Number(bill.totalAmount || 0)
+    const prevPaid = Number(
+      bill.paidAmount ?? (String(bill.status).toLowerCase() === 'paid' ? total : 0),
+    )
+    const appliedAmt = Math.min(payAmt, Math.max(0, Number((total - prevPaid).toFixed(2))))
+    const nextPaid = Math.min(total, Number((prevPaid + appliedAmt).toFixed(2)))
+    const nextStatus = nextPaid >= total - 0.01 ? 'Paid' : 'Partial'
+
+    setSalesBills((prev) =>
+      prev.map((b) =>
+        b.id === bill.id
+          ? { ...b, paidAmount: nextPaid, status: nextStatus, paymentMode: paymentMethod }
+          : b,
+      ),
+    )
+
+    if (bill.customerId && appliedAmt > 0) {
+      setCustomers((prev) =>
+        prev.map((c) =>
+          c.id === bill.customerId
+            ? { ...c, outstanding: Math.max(0, Number((c.outstanding - appliedAmt).toFixed(2))) }
+            : c,
+        ),
+      )
+    }
+
+    return { status: nextStatus, paidAmount: nextPaid, amount: appliedAmt }
+  }
+
+  const addSalesReturn = (payload) => {
+    const today = payload.date || new Date().toISOString().slice(0, 10)
+    const month = today.slice(0, 7)
+    const returnId = `CN-2026-${String(304 + productReturns.length).padStart(4, '0')}`
+    const items = Array.isArray(payload.items) ? payload.items : []
+    const totalQty = items.reduce((sum, it) => sum + Number(it.qty || 0), 0)
+    const productName =
+      items.length > 0 ? items.map((it) => it.name).join(', ') : 'Returned Item'
+    const totalAmount = Number(Number(payload.totalAmount || 0).toFixed(2))
+    const status = payload.refundMode === 'Credit Note' ? 'Issued' : 'Refunded'
+
+    const newReturn = {
+      id: `ret-${Date.now()}`,
+      returnId,
+      billNo: payload.invoiceNo || '-',
+      date: today,
+      month,
+      customerName:
+        String(payload.customerName || 'Walk-in Customer').trim() ||
+        'Walk-in Customer',
+      customerGstin: payload.customerGstin || '',
+      productName,
+      qty: totalQty || 1,
+      refundAmount: totalAmount,
+      subtotal: Number(Number(payload.subtotal || 0).toFixed(2)),
+      gstAmount: Number(Number(payload.gstAmount || 0).toFixed(2)),
+      refundMode: payload.refundMode || 'Credit Note',
+      restock: Boolean(payload.restock),
+      reason: payload.reason || 'Defective / Damaged',
+      notes: payload.notes || '',
+      items,
+      status,
+    }
+
+    setProductReturns((prev) => [newReturn, ...prev])
+
+    if (newReturn.restock && items.length > 0) {
+      setProducts((prev) =>
+        prev.map((prod) => {
+          const backQty = items
+            .filter((it) => it.productId === prod.id)
+            .reduce((sum, it) => sum + Number(it.qty || 0), 0)
+          if (!backQty) return prod
+          return { ...prod, qty: Number(prod.qty) + backQty }
+        }),
+      )
+    }
+
+    return newReturn
   }
 
   const updateReturnStatus = (id, status) => {
@@ -143,303 +349,66 @@ export function BillingProvider({ children }) {
     )
   }
 
-  const markAttendance = ({
-    userId,
-    staffName,
-    role,
-    branch,
-    date,
-    checkIn,
-    checkOut,
-    status,
-    note,
-    avatarColor,
-  }) => {
-    const cleanName = staffName.trim()
-    if (!cleanName || !date) return
-
-    const isAway = status === 'Absent' || status === 'On Leave'
-    const normalizedCheckIn = isAway ? '-' : checkIn?.trim() || '09:00 AM'
-    const normalizedCheckOut = isAway ? '-' : checkOut?.trim() || '06:00 PM'
-
-    setAttendance((prev) => {
-      const existingIndex = prev.findIndex(
-        (entry) =>
-          entry.date === date &&
-          ((userId && entry.userId === userId) ||
-            entry.staffName.toLowerCase() === cleanName.toLowerCase()),
-      )
-
-      if (existingIndex !== -1) {
-        return prev.map((entry, idx) =>
-          idx === existingIndex
-            ? {
-                ...entry,
-                role: role || entry.role,
-                branch: branch || entry.branch,
-                checkIn: normalizedCheckIn,
-                checkOut: normalizedCheckOut,
-                status,
-                note: note?.trim() || entry.note,
-              }
-            : entry,
-        )
-      }
-
-      return [
-        {
-          id: `att-${Date.now()}`,
-          userId: userId || `u-${Date.now()}`,
-          staffName: cleanName,
-          role: role || 'Staff',
-          branch,
-          date,
-          checkIn: normalizedCheckIn,
-          checkOut: normalizedCheckOut,
-          status,
-          note: note?.trim() || status,
-          avatarColor: avatarColor || '#1d64b8',
-        },
-        ...prev,
-      ]
-    })
-  }
-
-  const updateAttendanceStatus = (id, nextStatus) => {
-    const isAway = nextStatus === 'Absent' || nextStatus === 'On Leave'
-    setAttendance((prev) =>
-      prev.map((entry) => {
-        if (entry.id !== id) return entry
-        return {
-          ...entry,
-          status: nextStatus,
-          checkIn: isAway ? '-' : entry.checkIn === '-' ? '09:00 AM' : entry.checkIn,
-          checkOut: isAway ? '-' : entry.checkOut === '-' ? '06:00 PM' : entry.checkOut,
-        }
-      }),
-    )
-  }
-
-  const submitLeaveRequest = ({
-    userId,
-    staffName,
-    role,
-    branch,
-    leaveType,
-    fromDate,
-    toDate,
-    reason,
-    avatarColor,
-  }) => {
-    const cleanName = staffName.trim()
-    if (!cleanName || !fromDate) return
-    const end = toDate || fromDate
-    const diffMs = Math.max(0, new Date(end).getTime() - new Date(fromDate).getTime())
-    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1
-
-    setLeaveRequests((prev) => [
-      {
-        id: `lv-${Date.now()}`,
-        userId: userId || `u-${Date.now()}`,
-        staffName: cleanName,
-        role: role || 'Staff',
-        branch,
-        leaveType: leaveType || 'Casual Leave',
-        fromDate,
-        toDate: end,
-        days,
-        reason: reason.trim() || 'Leave requested',
-        status: 'Pending',
-        avatarColor: avatarColor || '#1d64b8',
-      },
-      ...prev,
-    ])
-  }
-
-  const updateLeaveStatus = (id, nextStatus) => {
-    const target = leaveRequests.find((item) => item.id === id)
-    setLeaveRequests((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: nextStatus } : item)),
-    )
-
-    if (target && nextStatus === 'Approved') {
-      markAttendance({
-        userId: target.userId,
-        staffName: target.staffName,
-        role: target.role,
-        branch: target.branch,
-        date: target.fromDate,
-        checkIn: '-',
-        checkOut: '-',
-        status: target.leaveType === 'Half Day Leave' ? 'Half Day' : 'On Leave',
-        note: `${target.leaveType} approved (${target.reason})`,
-        avatarColor: target.avatarColor,
-      })
+  const addQuotation = (payload) => {
+    const today = payload.date || new Date().toISOString().slice(0, 10)
+    const id = `QTN-2026-${String(201 + quotations.length).padStart(4, '0')}`
+    const newQuote = {
+      id,
+      date: today,
+      validUntil: payload.validUntil || today,
+      customerId: payload.customerId || '',
+      customerName: String(payload.customerName || 'Walk-in Customer').trim(),
+      customerPhone: payload.customerPhone || '',
+      customerGstin: payload.customerGstin || '',
+      taxMode: payload.taxMode || 'INTRA',
+      items: Array.isArray(payload.items) ? payload.items : [],
+      subtotal: Number(Number(payload.subtotal || 0).toFixed(2)),
+      gstAmount: Number(Number(payload.gstAmount || 0).toFixed(2)),
+      totalAmount: Number(Number(payload.totalAmount || 0).toFixed(2)),
+      notes: payload.notes || '',
+      status: payload.status || 'Draft',
+      convertedInvoiceNo: '',
     }
+    setQuotations((prev) => [newQuote, ...prev])
+    return newQuote
   }
 
-  const requestSalaryPayout = ({
-    branch,
-    requestedBy,
-    staffName,
-    role,
-    month,
-    amount,
-    note,
-    avatarColor,
-  }) => {
-    const cleanName = staffName.trim()
-    const numericAmount = Number(amount)
-    if (!cleanName || !branch || !month || !numericAmount || numericAmount <= 0) return
-
-    setSalaryRequests((prev) => [
-      {
-        id: `sreq-${Date.now()}`,
-        branch,
-        requestedBy: requestedBy?.trim() || `${branch} Accountant`,
-        staffName: cleanName,
-        role: role || 'Staff',
-        month,
-        amount: numericAmount,
-        note: note?.trim() || 'Monthly salary request',
-        status: 'Pending',
-        avatarColor: avatarColor || '#2563eb',
-      },
-      ...prev,
-    ])
-  }
-
-  const decideSalaryRequest = (id, decision) => {
-    const target = salaryRequests.find((item) => item.id === id)
-    if (!target || target.status !== 'Pending') return
-
-    setSalaryRequests((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: decision } : item)),
-    )
-
-    if (decision === 'Approved') {
-      const paidDate = new Date().toISOString().slice(0, 10)
-      setSalaryPaid((prev) => [
-        {
-          id: `sal-${Date.now()}`,
-          staffName: target.staffName,
-          role: target.role,
-          branch: target.branch,
-          requestedBy: target.requestedBy,
-          amount: target.amount,
-          status: 'Paid',
-          month: target.month,
-          paidDate,
-          avatarColor: target.avatarColor,
-        },
-        ...prev,
-      ])
-
-      setSalaryHistory((prev) => {
-        const idx = prev.findIndex(
-          (row) => row.month === target.month && row.branch === target.branch,
-        )
-        if (idx !== -1) {
-          return prev.map((row, i) =>
-            i === idx
-              ? {
-                  ...row,
-                  payroll: row.payroll + target.amount,
-                  staffCount: (row.staffCount || 0) + 1,
-                  status: 'Completed',
-                }
-              : row,
-          )
-        }
-        return [
-          {
-            id: `h-${Date.now()}`,
-            month: target.month,
-            branch: target.branch,
-            payroll: target.amount,
-            staffCount: 1,
-            status: 'Completed',
-          },
-          ...prev,
-        ]
-      })
-    }
-  }
-
-  const signOutSession = (id) => {
-    const nowTime = new Date().toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    })
-    setLoginLogs((prev) =>
-      prev.map((log) =>
-        log.id === id && log.status === 'Active'
-          ? { ...log, status: 'Signed Out', logoutTime: nowTime }
-          : log,
-      ),
+  const updateQuotationStatus = (id, status) => {
+    setQuotations((prev) =>
+      prev.map((q) => (q.id === id ? { ...q, status } : q)),
     )
   }
 
-  const sendMessage = ({ branch, senderName, senderRole, avatarColor, text }) => {
-    const cleanText = text.trim()
-    if (!cleanText || !branch) return
-    const now = new Date()
-    const date = now.toISOString().slice(0, 10)
-    const time = now.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    })
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `msg-${Date.now()}`,
-        branch,
-        senderName: senderName || 'Admin',
-        senderRole: senderRole || 'Admin',
-        avatarColor: avatarColor || '#0e2a4d',
-        date,
-        time,
-        text: cleanText,
-      },
-    ])
+  const deleteQuotation = (id) => {
+    setQuotations((prev) => prev.filter((q) => q.id !== id))
   }
 
   return (
     <BillingContext.Provider
       value={{
-        branches,
-        users,
-        approvals,
-        salaryPaid,
-        salaryRequests,
-        salaryHistory,
+        products,
+        customers,
         salesBills,
         productSales,
-        stockReport,
         productReturns,
-        attendance,
-        leaveRequests,
-        loginLogs,
-        messages,
+        quotations,
         settings,
-        addBranch,
-        assignMemberToBranch,
-        removeMemberFromBranch,
-        addUser,
-        updateApprovalStatus,
-        requestSalaryPayout,
-        decideSalaryRequest,
-        updateReturnStatus,
-        markAttendance,
-        updateAttendanceStatus,
-        submitLeaveRequest,
-        updateLeaveStatus,
-        signOutSession,
-        sendMessage,
         updateSettings,
+        addProduct,
+        updateProduct,
+        adjustProductStock,
+        deleteProduct,
+        addCustomer,
+        updateCustomer,
+        settleCustomerDue,
+        deleteCustomer,
+        createSalesBill,
+        recordInvoicePayment,
+        addSalesReturn,
+        updateReturnStatus,
+        addQuotation,
+        updateQuotationStatus,
+        deleteQuotation,
       }}
     >
       {children}
