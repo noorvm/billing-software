@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
-
+from databases import connect_databases
 app = FastAPI(title="Textile POS Demo")
 
 app.add_middleware(
@@ -13,36 +13,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-USERS = [
-    {"id": 1, "username": "admin", "email": "admin@textile.com", "password": "112233", "usertype": "admin"},
-    {"id": 2, "username": "staff", "email": "staff@textile.com", "password": "123123", "usertype": "staff"},
-]
-
-PRODUCTS = [
-    {"id": 1, "name": "Kanchipuram Silk Saree", "category": "Sarees", "price": 4500.0, "stock": 15},
-    {"id": 2, "name": "Cotton Kurti - M", "category": "Women's Wear", "price": 799.0, "stock": 40},
-    {"id": 3, "name": "Linen Formal Shirt - L", "category": "Men's Wear", "price": 1299.0, "stock": 25},
-    {"id": 4, "name": "Raw Silk Fabric (Meter)", "category": "Fabrics", "price": 350.0, "stock": 100},
-    {"id": 5, "name": "Denim Jeans - 32", "category": "Men's Wear", "price": 1499.0, "stock": 20},
-]
-
-SUPPLIERS = [
-    {"id": 1, "name": "Surat Weavers Co.", "contact": "+91 9876543210", "category": "Silk & Sarees"},
-    {"id": 2, "name": "Coimbatore Cotton Mills", "contact": "+91 9876543211", "category": "Cotton & Kurtis"},
-]
-
-BILLS = []
-RETURNS = []
-
-id_counters = {
-    "user": 3,
-    "product": 6,
-    "supplier": 3,
-    "bill": 1,
-    "return": 1
-}
 
 
 class LoginData(BaseModel):
@@ -91,17 +61,60 @@ class ReturnCreate(BaseModel):
 def home():
     return {"message": "Textile POS API Running"}
 
-@app.post("/login")
-def login(data: LoginData):
-    for u in USERS:
-        if u["username"] == data.username and u["password"] == data.password:
-            return {
-                "status": "success",
-                "message": "Successfully logged in",
-                "username": u["username"],
-                "usertype": u["usertype"]
-            }
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid username or password")
+@app.get("/db-test")
+def databases_test():
+    conn = connect_databases()
+    cursor = conn.cursor()
+    cursor.execute("SELECT version()")
+    result = cursor.fetchone()
+    cursor.close()
+    conn.close()
+
+    return {
+        "status":"Connected",
+        "databases":result[0]
+    }
+
+@app.get("/users")
+def get_users():
+    conn = connect_databases()
+    cursor = conn.cursor()
+    
+    cursor.execute("SELECT * FROM users")
+
+    users = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return [{
+        "id":user[0],
+        "name":user[1],
+        "email":user[2],
+        "age":user[3]
+    } for user in users ]
+
+@app.get("/users/{id}")
+def get_user(id: int):
+    conn= connect_databases()
+    cursor = conn.cursor()
+
+    cursor.execute(
+    "SELECT* FROM users WHERE id = %s",(id,)
+    )
+
+    user=cursor.fetchone()
+
+    cursor.close()
+    conn.close()
+
+    if user is None:
+        return {"message":"User not found"}
+    
+    return{
+        "id": user[0],
+        "name": user[1],
+        "email":user[2],
+        "age":user[3]
+    }
 
 # ----------------- PRODUCT CRUD -----------------
 
