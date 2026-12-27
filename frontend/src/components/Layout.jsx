@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet } from 'react-router-dom'
 import { useBilling } from '../context/useBilling'
-import { ActivityLogIcon, FolderSettingsIcon, LogoutIcon, MenuIcon } from './Icons'
+import { FolderSettingsIcon, MenuIcon } from './Icons'
 import Sidebar from './Sidebar'
 
-function getAdminInitials(name) {
-  return (name || 'Admin')
+function getInitials(name) {
+  return (name || 'Owner')
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
@@ -14,15 +14,13 @@ function getAdminInitials(name) {
 }
 
 export default function Layout() {
-  const navigate = useNavigate()
-  const { loginLogs, settings } = useBilling()
+  const { settings } = useBilling()
   const profileMenuRef = useRef(null)
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
 
-  const activeLoginCount = loginLogs.filter((log) => log.status === 'Active').length
-  const adminInitials = getAdminInitials(settings.adminName || 'Admin')
+  const ownerInitials = getInitials(settings.ownerName || 'Owner')
 
   useEffect(() => {
     if (!profileMenuOpen) return undefined
@@ -47,12 +45,6 @@ export default function Layout() {
     }
   }, [profileMenuOpen])
 
-  const handleLogout = () => {
-    setProfileMenuOpen(false)
-    setSidebarOpen(false)
-    navigate('/dashboard')
-  }
-
   return (
     <div className="site-shell">
       <header className="site-topbar">
@@ -65,7 +57,9 @@ export default function Layout() {
             <MenuIcon size={16} />
             <span>Menu</span>
           </button>
-          <span className="site-topbar-title">{settings.companyName || 'POS Billing Inc'}</span>
+          <span className="site-topbar-title">
+            {settings.companyName || 'Malabar Mart & POS'}
+          </span>
         </div>
 
         <div className="site-topbar-right">
@@ -73,27 +67,27 @@ export default function Layout() {
             <button
               type="button"
               className="sidebar-admin-avatar"
-              title={`${settings.adminName || 'Admin'} Menu`}
-              aria-label="Toggle admin profile menu"
+              title={`${settings.ownerName || 'Store Owner'} Menu`}
+              aria-label="Toggle owner profile menu"
               aria-expanded={profileMenuOpen}
               onClick={() => setProfileMenuOpen((prev) => !prev)}
             >
-              {settings.adminPhotoUrl ? (
-                <img src={settings.adminPhotoUrl} alt={settings.adminName || 'Admin'} />
+              {settings.ownerPhotoUrl ? (
+                <img src={settings.ownerPhotoUrl} alt={settings.ownerName || 'Store Owner'} />
               ) : (
-                <span>{adminInitials}</span>
+                <span>{ownerInitials}</span>
               )}
               <span className="sidebar-admin-dot" />
             </button>
 
             {profileMenuOpen && (
-              <div className="sidebar-profile-dropdown" role="menu" aria-label="Admin profile menu">
+              <div className="sidebar-profile-dropdown" role="menu" aria-label="Owner profile menu">
                 <div className="sidebar-profile-dropdown-header">
                   <div className="sidebar-profile-name">
-                    {settings.adminName || 'Admin'}
+                    {settings.ownerName || 'Store Owner'}
                   </div>
                   <div className="sidebar-profile-role">
-                    {settings.adminRole || 'Super Admin'}
+                    {settings.ownerRole || 'Owner / Operator'}
                   </div>
                 </div>
 
@@ -110,41 +104,9 @@ export default function Layout() {
                 >
                   <span className="sidebar-link-left">
                     <FolderSettingsIcon size={15} />
-                    <span>Company &amp; System</span>
+                    <span>Store Settings</span>
                   </span>
                 </NavLink>
-
-                <NavLink
-                  to="/logs"
-                  role="menuitem"
-                  onClick={() => {
-                    setProfileMenuOpen(false)
-                    setSidebarOpen(false)
-                  }}
-                  className={({ isActive }) =>
-                    `sidebar-dropdown-item ${isActive ? 'active' : ''}`
-                  }
-                >
-                  <span className="sidebar-link-left">
-                    <ActivityLogIcon size={15} />
-                    <span>Login Logs</span>
-                  </span>
-                  <span className="sidebar-log-badge">{activeLoginCount}</span>
-                </NavLink>
-
-                <div className="sidebar-dropdown-divider" />
-
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="sidebar-dropdown-item sidebar-dropdown-item-danger"
-                  onClick={handleLogout}
-                >
-                  <span className="sidebar-link-left">
-                    <LogoutIcon size={15} />
-                    <span>Log out</span>
-                  </span>
-                </button>
               </div>
             )}
           </div>

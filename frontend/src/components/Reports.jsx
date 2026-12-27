@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react'
 import { useBilling } from '../context/useBilling'
 import { formatINR } from '../data/mockData'
 import { DocumentIcon, SearchIcon } from './Icons'
+import InvoicePreviewModal from './billing/InvoicePreviewModal'
 
 const REPORT_TABS = [
   { id: 'bills', label: 'Sales Report (Bills)' },
-  { id: 'products', label: 'Every Product Sales' },
+  { id: 'products', label: 'Product Sales' },
   { id: 'stocks', label: 'Stocks Report' },
   { id: 'returns', label: 'Product Returns' },
 ]
@@ -18,7 +19,7 @@ function getStockBadgeClass(status) {
 
 function getReturnBadgeClass(status) {
   if (status === 'Refunded') return 'badge-green'
-  if (status === 'Exchanged') return 'badge-blue'
+  if (status === 'Exchanged' || status === 'Issued') return 'badge-blue'
   return 'badge-amber'
 }
 
@@ -27,93 +28,96 @@ function matchesQuery(fields, query) {
   return fields.some((field) => String(field ?? '').toLowerCase().includes(query))
 }
 
-function matchesFilters(row, fields, selectedBranch, selectedMonth, query) {
-  const branchMatch = selectedBranch === 'all' || row.branch === selectedBranch
-  const monthMatch = !selectedMonth || row.month === selectedMonth
-  return branchMatch && monthMatch && matchesQuery(fields, query)
-}
-
 export default function Reports() {
   const {
-    branches,
     salesBills,
     productSales,
-    stockReport,
+    products,
     productReturns,
+    settings,
     updateReturnStatus,
   } = useBilling()
 
   const [activeTab, setActiveTab] = useState('bills')
   const [search, setSearch] = useState('')
-  const [selectedBranch, setSelectedBranch] = useState('all')
   const [selectedMonth, setSelectedMonth] = useState('2026-12')
   const [selectedBill, setSelectedBill] = useState(null)
 
   const q = search.trim().toLowerCase()
 
+  const stockRows = useMemo(
+    () =>
+      products.map((p) => {
+        const qty = Number(p.qty || 0)
+        const threshold = Number(p.lowStockThreshold || 5)
+        const status =
+          qty <= 0 ? 'Out of Stock' : qty <= threshold ? 'Low Stock' : 'In Stock'
+        return {
+          id: p.id,
+          sku: p.id,
+          productName: p.name,
+          category: p.category,
+          inStock: qty,
+          unit: p.unit,
+          reorderLevel: threshold,
+          stockValue: qty * Number(p.purchasedPrice || p.sellPrice || 0),
+          status,
+        }
+      }),
+    [products],
+  )
+
   const filteredBills = useMemo(
     () =>
-      salesBills.filter((b) =>
-        matchesFilters(
-          b,
-          [b.billNo, b.customer, b.branch, b.productSummary, b.paymentMode],
-          selectedBranch,
-          selectedMonth,
-          q,
-        ),
+      salesBills.filter(
+        (b) =>
+          (!selectedMonth || b.month === selectedMonth) &&
+          matchesQuery([b.billNo, b.customer, b.productSummary, b.paymentMode, b.status], q),
       ),
-    [salesBills, selectedBranch, selectedMonth, q],
+    [salesBills, selectedMonth, q],
   )
 
   const filteredProducts = useMemo(
     () =>
-      productSales.filter((p) =>
-        matchesFilters(
-          p,
-          [p.sku, p.productName, p.category, p.branch],
-          selectedBranch,
-          selectedMonth,
-          q,
-        ),
+      productSales.filter(
+        (p) =>
+          (!selectedMonth || p.month === selectedMonth) &&
+          matchesQuery([p.sku, p.productName, p.category], q),
       ),
-    [productSales, selectedBranch, selectedMonth, q],
+    [productSales, selectedMonth, q],
   )
 
   const filteredStocks = useMemo(
     () =>
-      stockReport.filter((s) =>
-        matchesFilters(
-          s,
-          [s.sku, s.productName, s.branch, s.status],
-          selectedBranch,
-          selectedMonth,
-          q,
-        ),
+      stockRows.filter((s) =>
+        matchesQuery([s.sku, s.productName, s.category, s.status], q),
       ),
-    [stockReport, selectedBranch, selectedMonth, q],
+    [stockRows, q],
   )
 
   const filteredReturns = useMemo(
     () =>
-      productReturns.filter((r) =>
-        matchesFilters(
-          r,
-          [r.returnId, r.billNo, r.productName, r.branch, r.reason, r.status],
-          selectedBranch,
-          selectedMonth,
-          q,
-        ),
+      productReturns.filter(
+        (r) =>
+          (!selectedMonth || r.month === selectedMonth) &&
+          matchesQuery(
+            [r.returnId, r.billNo, r.customerName, r.productName, r.reason, r.status],
+            q,
+          ),
       ),
-    [productReturns, selectedBranch, selectedMonth, q],
+    [productReturns, selectedMonth, q],
   )
 
   const summary = useMemo(() => {
-    const billsTotal = filteredBills.reduce((sum, b) => sum + b.totalAmount, 0)
-    const unitsSold = filteredProducts.reduce((sum, p) => sum + p.unitsSold, 0)
-    const productRevenue = filteredProducts.reduce((sum, p) => sum + p.revenue, 0)
-    const stockVal = filteredStocks.reduce((sum, s) => sum + s.stockValue, 0)
+    const billsTotal = filteredBills.reduce((sum, b) => sum + Number(b.totalAmount || 0), 0)
+    const unitsSold = filteredProducts.reduce((sum, p) => sum + Number(p.unitsSold || 0), 0)
+    const productRevenue = filteredProducts.reduce((sum, p) => sum + Number(p.revenue || 0), 0)
+    const stockVal = filteredStocks.reduce((sum, s) => sum + Number(s.stockValue || 0), 0)
     const stockAlerts = filteredStocks.filter((s) => s.status !== 'In Stock').length
-    const returnRefunds = filteredReturns.reduce((sum, r) => sum + r.refundAmount, 0)
+    const returnRefunds = filteredReturns.reduce(
+      (sum, r) => sum + Number(r.refundAmount || 0),
+      0,
+    )
 
     return {
       billsTotal,
@@ -158,7 +162,7 @@ export default function Reports() {
     <section>
       <div className="page-header">
         <div>
-          <div className="page-kicker">ADMIN /</div>
+          <div className="page-kicker">STORE /</div>
           <h1 className="page-title">Reports &amp; Analytics</h1>
         </div>
 
@@ -175,20 +179,6 @@ export default function Reports() {
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-
-          <select
-            aria-label="Filter reports by branch"
-            className="select-pill"
-            value={selectedBranch}
-            onChange={(e) => setSelectedBranch(e.target.value)}
-          >
-            <option value="all">All Branches</option>
-            {branches.map((branch) => (
-              <option key={branch.id} value={branch.name}>
-                {branch.name}
-              </option>
-            ))}
-          </select>
 
           <input
             aria-label="Filter reports by month"
@@ -217,7 +207,7 @@ export default function Reports() {
       {/* KPI Row */}
       <div className="kpi-grid-4">
         <div className="card">
-          <div className="kpi-card-label">SALES BILLS</div>
+          <div className="kpi-card-label">Sales Bills</div>
           <div className="kpi-card-value tabular-nums">{formatINR(summary.billsTotal)}</div>
           <div className="kpi-card-meta">
             <span>{summary.billsCount} Bills</span>
@@ -225,7 +215,7 @@ export default function Reports() {
         </div>
 
         <div className="card">
-          <div className="kpi-card-label">EVERY PRODUCT SOLD</div>
+          <div className="kpi-card-label">Products Sold</div>
           <div className="kpi-card-value tabular-nums">{summary.unitsSold} Units</div>
           <div className="kpi-card-meta">
             <span>Revenue: {formatINR(summary.productRevenue)}</span>
@@ -233,7 +223,7 @@ export default function Reports() {
         </div>
 
         <div className="card">
-          <div className="kpi-card-label">STOCKS REPORT VALUE</div>
+          <div className="kpi-card-label">Stocks Report Value</div>
           <div className="kpi-card-value tabular-nums">{formatINR(summary.stockVal)}</div>
           <div className="kpi-card-meta">
             <span>{summary.stockAlerts} Low / Out of Stock</span>
@@ -241,10 +231,10 @@ export default function Reports() {
         </div>
 
         <div className="card">
-          <div className="kpi-card-label">PRODUCT RETURNS</div>
+          <div className="kpi-card-label">Product Returns</div>
           <div className="kpi-card-value tabular-nums">{formatINR(summary.returnRefunds)}</div>
           <div className="kpi-card-meta">
-            <span>{summary.returnsCount} Return Requests</span>
+            <span>{summary.returnsCount} Return Records</span>
           </div>
         </div>
       </div>
@@ -273,7 +263,6 @@ export default function Reports() {
                 <tr>
                   <th>Bill No</th>
                   <th>Date</th>
-                  <th>Branch</th>
                   <th>Customer</th>
                   <th>Products</th>
                   <th>Payment</th>
@@ -305,7 +294,6 @@ export default function Reports() {
                       </button>
                     </td>
                     <td style={{ whiteSpace: 'nowrap' }}>{bill.date}</td>
-                    <td>{bill.branch}</td>
                     <td>{bill.customer}</td>
                     <td style={{ color: 'var(--text-secondary)' }}>{bill.productSummary}</td>
                     <td>{bill.paymentMode}</td>
@@ -313,13 +301,23 @@ export default function Reports() {
                       {formatINR(bill.totalAmount)}
                     </td>
                     <td>
-                      <span className="badge badge-green">{bill.status}</span>
+                      <span
+                        className={`badge ${
+                          bill.status === 'Paid'
+                            ? 'badge-green'
+                            : bill.status === 'Partial'
+                              ? 'badge-amber'
+                              : 'badge-red'
+                        }`}
+                      >
+                        {bill.status}
+                      </span>
                     </td>
                   </tr>
                 ))}
                 {filteredBills.length === 0 && (
                   <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
+                    <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                       No sales bills match the selected filters.
                     </td>
                   </tr>
@@ -330,10 +328,10 @@ export default function Reports() {
         </div>
       )}
 
-      {/* Every Product Sales Table */}
+      {/* Product Sales Table */}
       {activeTab === 'products' && (
         <div className="card">
-          <h2 className="card-title">Every Product Sales Report</h2>
+          <h2 className="card-title">Product Sales Report</h2>
           <div className="data-table-wrap">
             <table className="data-table">
               <thead>
@@ -341,7 +339,6 @@ export default function Reports() {
                   <th>SKU</th>
                   <th>Product Name</th>
                   <th>Category</th>
-                  <th>Branch</th>
                   <th>Month</th>
                   <th>Units Sold</th>
                   <th>Unit Price</th>
@@ -354,7 +351,6 @@ export default function Reports() {
                     <td style={{ fontWeight: 600 }}>{item.sku}</td>
                     <td style={{ fontWeight: 700 }}>{item.productName}</td>
                     <td>{item.category}</td>
-                    <td>{item.branch}</td>
                     <td>{item.month}</td>
                     <td className="tabular-nums">{item.unitsSold}</td>
                     <td className="tabular-nums">{formatINR(item.unitPrice)}</td>
@@ -365,7 +361,7 @@ export default function Reports() {
                 ))}
                 {filteredProducts.length === 0 && (
                   <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
+                    <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                       No product sales records match the selected filters.
                     </td>
                   </tr>
@@ -379,15 +375,14 @@ export default function Reports() {
       {/* Stocks Report Table */}
       {activeTab === 'stocks' && (
         <div className="card">
-          <h2 className="card-title">Stocks Report</h2>
+          <h2 className="card-title">Live Stocks Report</h2>
           <div className="data-table-wrap">
             <table className="data-table">
               <thead>
                 <tr>
                   <th>SKU</th>
                   <th>Product Name</th>
-                  <th>Branch</th>
-                  <th>Opening</th>
+                  <th>Category</th>
                   <th>In Stock</th>
                   <th>Reorder Level</th>
                   <th>Stock Value (₹)</th>
@@ -399,10 +394,9 @@ export default function Reports() {
                   <tr key={stock.id}>
                     <td style={{ fontWeight: 600 }}>{stock.sku}</td>
                     <td style={{ fontWeight: 700 }}>{stock.productName}</td>
-                    <td>{stock.branch}</td>
-                    <td className="tabular-nums">{stock.openingStock}</td>
+                    <td>{stock.category}</td>
                     <td className="tabular-nums" style={{ fontWeight: 700 }}>
-                      {stock.inStock}
+                      {stock.inStock} {stock.unit}
                     </td>
                     <td className="tabular-nums">{stock.reorderLevel}</td>
                     <td className="tabular-nums">{formatINR(stock.stockValue)}</td>
@@ -415,7 +409,7 @@ export default function Reports() {
                 ))}
                 {filteredStocks.length === 0 && (
                   <tr>
-                    <td colSpan={8} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
+                    <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 24 }}>
                       No stock records match the selected filters.
                     </td>
                   </tr>
@@ -437,7 +431,7 @@ export default function Reports() {
                   <th>Return ID</th>
                   <th>Bill No</th>
                   <th>Date</th>
-                  <th>Branch</th>
+                  <th>Customer</th>
                   <th>Product</th>
                   <th>Qty</th>
                   <th>Refund (₹)</th>
@@ -451,7 +445,7 @@ export default function Reports() {
                     <td style={{ fontWeight: 700 }}>{ret.returnId}</td>
                     <td>{ret.billNo}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>{ret.date}</td>
-                    <td>{ret.branch}</td>
+                    <td>{ret.customerName || '—'}</td>
                     <td style={{ fontWeight: 600 }}>{ret.productName}</td>
                     <td className="tabular-nums">{ret.qty}</td>
                     <td className="tabular-nums" style={{ fontWeight: 700 }}>
@@ -470,7 +464,7 @@ export default function Reports() {
                             style={{ padding: '2px 8px', fontSize: 11.5 }}
                             onClick={() => updateReturnStatus(ret.id, 'Refunded')}
                           >
-                            Approve
+                            Mark Refunded
                           </button>
                         )}
                       </div>
@@ -491,58 +485,11 @@ export default function Reports() {
       )}
 
       {selectedBill && (
-        <div className="modal-backdrop" onClick={() => setSelectedBill(null)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 6px', fontSize: 17 }}>Bill Details — {selectedBill.billNo}</h3>
-            <p style={{ margin: '0 0 14px', fontSize: 13, color: 'var(--text-secondary)' }}>
-              {selectedBill.date} • {selectedBill.branch}
-            </p>
-            <div
-              style={{
-                background: 'var(--surface-hover)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 8,
-                padding: 12,
-                fontSize: 13,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-                marginBottom: 16,
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>Customer</span>
-                <strong>{selectedBill.customer}</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>Payment Mode</span>
-                <strong>{selectedBill.paymentMode}</strong>
-              </div>
-              <div>
-                <div style={{ color: 'var(--text-muted)', marginBottom: 3 }}>Items ({selectedBill.itemsCount})</div>
-                <div style={{ fontWeight: 600 }}>{selectedBill.productSummary}</div>
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  paddingTop: 8,
-                  borderTop: '1px solid var(--border-subtle)',
-                }}
-              >
-                <span>Grand Total</span>
-                <strong className="tabular-nums">{formatINR(selectedBill.totalAmount)}</strong>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="btn btn-primary btn-full"
-              onClick={() => setSelectedBill(null)}
-            >
-              Close
-            </button>
-          </div>
-        </div>
+        <InvoicePreviewModal
+          bill={selectedBill}
+          settings={settings}
+          onClose={() => setSelectedBill(null)}
+        />
       )}
     </section>
   )
